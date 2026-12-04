@@ -45,6 +45,22 @@ button:focus-visible,.game:focus-visible{outline:3px solid #f5b915;outline-offse
 @media (prefers-reduced-motion:reduce){.banner.show{animation-duration:2s}.spbar.ready{animation:none;box-shadow:0 0 0 4px var(--spc)}}
 .touch .spbar kbd{display:none}
 .btns button.spb{background:#f5b915;color:#17151a}
+.hpbox{background:#fff;border:3px solid #111;border-radius:12px;padding:2px 10px;font-size:14px;display:flex;align-items:center;gap:8px;position:absolute;left:50%;transform:translateX(-50%);top:0}
+.hpbox i{display:block;width:clamp(90px,18vw,200px);height:14px;border:2px solid #111;border-radius:7px;overflow:hidden;background:#e9e4e0}
+.hpbox u{display:block;height:100%;width:100%;background:#2fbf5b;transition:width .2s}
+.warn{position:absolute;left:0;right:0;bottom:12%;text-align:center;font-weight:800;font-size:clamp(16px,2.4vw,24px);pointer-events:none}
+.warn.hi,.warn.mid{animation:blink .25s infinite alternate}
+.warn.hi{color:#ff3b3b;-webkit-text-stroke:1px #111}.warn.mid{color:#f5b915;-webkit-text-stroke:1px #111}
+@keyframes blink{to{opacity:.55}}
+.pop{position:absolute;left:50%;top:38%;transform:translateX(-50%);font-weight:800;font-size:clamp(22px,3.5vw,36px);-webkit-text-stroke:1.5px #111;pointer-events:none;animation:popup .8s ease-out forwards}
+@keyframes popup{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-30px)}}
+.game.hurt{animation:hurt .35s}
+@keyframes hurt{0%{box-shadow:inset 0 0 0 0 #ff3b3b}30%{box-shadow:inset 0 0 60px 20px rgba(255,59,59,.7)}100%{box-shadow:inset 0 0 0 0 transparent}}
+.over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,10,12,.45)}
+.over[hidden]{display:none}
+.over>div{background:#fff;border:3px solid #111;border-radius:16px;padding:14px 22px;text-align:center;color:#17151a;font-size:22px}
+.over button{margin-top:8px;background:#d0142f;color:#fff}
+@media (prefers-reduced-motion:reduce){.warn.hi,.warn.mid{animation:none}}
 .tip{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .tip div{background:#fff;border:3px solid #111;border-radius:16px;padding:10px 18px;font-weight:800;color:#17151a;text-align:center}
 .msg{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:#62585a}
@@ -63,32 +79,38 @@ kbd{display:inline-block;min-width:28px;text-align:center;font:700 14px ui-monos
 <body>
 <section class="band"><div class="wrap">
  <h1>Võ đường 3D: điều khiển nhân vật</h1>
- <p>Chọn một nhân vật, bấm vào khung game rồi dùng bàn phím để chạy, nhảy, đấm và đá các bao cát. Đánh liên tục để nối combo. Khi thanh năng lượng đầy, bấm H để tung chiêu đặc biệt riêng của nhân vật; bao cát hết sức sẽ bay ra ngoài rồi xuất hiện lại. Trên điện thoại dùng cần điều khiển và các nút trên màn hình.</p>
+ <p>Chọn một nhân vật, bấm vào khung game rồi dùng bàn phím để chạy, nhảy, dùng vũ khí và đá các bao cát. Đánh liên tục để nối combo. Khi thanh năng lượng đầy, bấm F để tung chiêu đặc biệt riêng của nhân vật; bao cát hết sức sẽ bay ra ngoài rồi xuất hiện lại. Trên điện thoại dùng cần điều khiển và các nút trên màn hình.</p>
  <div class="row" id="who"><span>Nhân vật</span></div>
+ <div class="row"><span>Đối thủ</span><button id="foe" class="on" style="--c:#8a5a3a" aria-pressed="true">Mộc Nhân: Bật</button><small style="color:var(--mut)">Đòn cao (vòng đỏ): giữ S để cúi · Đòn trung (cầu vàng): nhảy W hoặc né trái/phải</small></div>
  <div class="game" id="game" tabindex="0" aria-label="Khung game: bấm vào rồi dùng bàn phím để điều khiển">
   <div class="msg" id="msg">Đang tải game 3D…</div>
-  <div class="hud"><div><div class="score">Điểm: <span id="score">0</span></div><div class="spbar" id="spbar"><span id="spname">Chiêu</span><i><u id="spfill"></u></i><kbd>H</kbd></div></div><div class="combo" id="combo"></div></div>
+  <div class="hud"><div><div class="score">Điểm: <span id="score">0</span></div><div class="spbar" id="spbar"><span id="spname">Chiêu</span><i><u id="spfill"></u></i><kbd>F</kbd></div></div><div class="hpbox"><b>Máu</b><i><u id="hpfill"></u></i><span id="hpnum">100</span></div><div class="combo" id="combo"></div></div>
+  <div class="warn" id="warn"></div>
+  <div class="over" id="over" hidden><div><b>Bạn đã gục!</b><br><small>Bấm R hoặc nút dưới để chơi lại</small><br><button id="again">Chơi lại</button></div></div>
   <div class="banner" id="banner"></div>
-  <div class="tip" id="tip"><div>Bấm vào đây để bắt đầu<br><small>WASD di chuyển · J đấm · K đá · Space nhảy · H chiêu đặc biệt</small></div></div>
+  <div class="tip" id="tip"><div>Bấm vào đây để bắt đầu<br><small>Mũi tên di chuyển · Space đánh · W nhảy · K đá · F chiêu đặc biệt</small></div></div>
   <div class="pad joy" id="joy"><i id="knob"></i></div>
   <div class="pad btns" id="btns">
    <button data-k="u">Móc</button><button data-k="i">Đá xoay</button><button data-k="o">Lộn</button>
-   <button data-k="l">Đỡ</button><button data-k="shift">Lướt</button><button data-k="space" class="big">Nhảy</button>
-   <button data-k="h" class="big spb">Chiêu</button><button data-k="j" class="big">Đấm</button><button data-k="k" class="big">Đá</button>
+   <button data-k="l">Đỡ</button><button data-k="shift">Lướt</button><button data-k="w" class="big">Nhảy</button>
+   <button data-k="f" class="big spb">Chiêu</button><button data-k="space" class="big">Đánh</button><button data-k="s">Hạ</button><button data-k="k" class="big">Đá</button>
   </div>
  </div>
  <div class="keys">
-  <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hoặc mũi tên: di chuyển</div>
-  <div><kbd>Space</kbd> nhảy</div>
-  <div><kbd>J</kbd> đấm thẳng (bấm liên tục: liên hoàn)</div>
+  <div><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> di chuyển</div>
+  <div><kbd>W</kbd> nhảy · giữ mũi tên + <kbd>W</kbd>: <b>lộn nhào cao</b> theo hướng đó · đang hạ người thì bật cao hơn</div>
+  <div><kbd>S</kbd> giữ để hạ người · giữ mũi tên + <kbd>S</kbd>: <b>cúi lộn</b> lăn sát đất theo hướng đó</div>
+  <div><kbd>Space</kbd> đánh thường bằng vũ khí: Xích Ảnh chém kiếm, Thanh Lam quạt gió, Hồng Liên bắn tên, Hắc Thạch nện búa (bấm liên tục: liên hoàn)</div>
   <div><kbd>K</kbd> đá · đang nhảy thì thành <b>đá bay</b></div>
   <div><kbd>U</kbd> đấm móc lên (hất bao cát lên trời)</div>
   <div><kbd>I</kbd> đá xoay (trúng mọi hướng)</div>
   <div><kbd>O</kbd> lộn ngược</div>
   <div><kbd>L</kbd> giữ để đỡ đòn</div>
-  <div><kbd>H</kbd> <b>chiêu đặc biệt</b> (khi thanh năng lượng đầy)</div>
+  <div><kbd>F</kbd> <b>chiêu đặc biệt</b> (khi thanh năng lượng đầy)</div>
   <div><kbd>Shift</kbd> lướt nhanh</div>
   <div><kbd>Q</kbd> <kbd>E</kbd> xoay góc máy quay</div>
+  <div><b>Né đòn Mộc Nhân:</b> đòn cao (vòng đỏ) giữ <kbd>S</kbd> cúi hoặc cúi lộn · đòn trung (cầu vàng) nhảy <kbd>W</kbd> hoặc né sang trái/phải · <kbd>R</kbd> chơi lại khi gục</div>
+  <div><b>Điều hướng đòn:</b> giữ phím mũi tên (hoặc cần điều khiển) khi bấm đòn thì nhân vật quay ngay về hướng đó; không giữ thì tự ngắm bao cát gần nhất phía trước</div>
  </div>
 </div></section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -130,7 +152,7 @@ const MOUTH='-10,-35 10,-35 5,-26 -5,-26';
 const BLUSH=['-44,-38 -32,-38 -34,-32 -46,-32','44,-38 32,-38 34,-32 46,-32'];
 
 const CH=[
-{k:'xich',name:'Xích Ảnh',col:'#d0142f',hand:'#2a2a33',shoe:'#2a2a33',sole:'#c3c7d4',noMouth:1,
+{k:'xich',role:'can-chien',name:'Xích Ảnh',col:'#d0142f',hand:'#2a2a33',shoe:'#2a2a33',sole:'#c3c7d4',noMouth:1,
  build(h,b){
   ext(h,'-56,-58 -70,-94 -46,-92 -44,-122 -20,-104 0,-132 18,-106 42,-122 44,-92 70,-94 56,-58',hp,-1.8,1.0,'#eceef4');
   ext(h,'-55,-66 -57,-98 -30,-108 0,-112 30,-108 57,-98 55,-66 46,-84 36,-72 24,-88 12,-74 0,-90 -12,-74 -24,-88 -36,-72 -46,-84',hp,.9,1.75,'#f7f8fb');
@@ -142,7 +164,7 @@ const CH=[
   ext(b,'-30,-18 30,-18 56,30 30,24 0,34 -30,24 -56,30',bp,-.78,-.62,'#8e0b20');
   ext(b,'-32,-22 32,-22 44,20 -44,20',bp,-.7,.7,'#d0142f');
   ext(b,'-10,-22 10,-22 12,20 -12,20',bp,.7,.76,'#2a2a33');ext(b,'-12,4 12,4 12,11 -12,11',bp,.76,.82,'#c3c7d4');}},
-{k:'lam',name:'Thanh Lam',col:'#18a39a',hand:SKIN,shoe:'#1d2b4f',sole:'#ff6f91',blush:1,
+{k:'lam',role:'xa-thu',name:'Thanh Lam',col:'#18a39a',hand:SKIN,shoe:'#1d2b4f',sole:'#ff6f91',blush:1,
  build(h,b){
   ext(h,'-58,-90 -40,-108 0,-114 40,-108 58,-90 62,-30 50,-12 40,-24 -40,-24 -50,-12 -62,-30',hp,-1.8,1.0,'#24407f');
   const pig='-56,-92 -82,-102 -92,-74 -86,-44 -76,-54 -70,-38 -60,-64';ext(h,pig,hp,-.7,.5,'#24407f');ext(h,mirror(pig),hp,-.7,.5,'#24407f');
@@ -151,7 +173,7 @@ const CH=[
   for(const [dx,dy] of [[0,-10],[10,0],[0,10],[-10,0]])ext(h,`${36+dx-4},${-104+dy} ${36+dx+4},${-104+dy-4} ${36+dx+4},${-104+dy+4}`.replace(/(\S+),(\S+) (\S+),(\S+) (\S+),(\S+)/,`${36+dx},${-104+dy-6} ${36+dx+6},${-104+dy} ${36+dx},${-104+dy+6} ${36+dx-6},${-104+dy}`),hp,1.76,1.86,'#ff9ab5');
   ext(h,'33,-107 39,-107 39,-101 33,-101',hp,1.84,1.92,'#f5b915');
   ext(b,'-28,-22 28,-22 50,20 -50,20',bp,-.7,.7,'#18a39a');ext(b,'-12,-22 12,-22 0,-6',bp,.7,.76,'#ffffff');ext(b,'-37,4 37,4 38,11 -38,11',bp,-.74,.74,'#ff6f91');}},
-{k:'lien',name:'Hồng Liên',col:'#c8102e',hand:SKIN,shoe:'#f7f7f2',sole:'#8a5230',blush:1,
+{k:'lien',role:'xa-thu',name:'Hồng Liên',col:'#c8102e',hand:SKIN,shoe:'#f7f7f2',sole:'#8a5230',blush:1,
  build(h,b){
   ext(h,'-20,-108 -14,-130 14,-130 20,-108',hp,-.9,.3,'#ff7aa8');ext(h,'-22,-120 22,-120 20,-113 -20,-113',hp,-.95,.35,'#d0142f');
   ext(h,'-60,-88 -40,-108 0,-114 40,-108 60,-88 62,-40 48,-34 -48,-34 -62,-40',hp,-1.8,1.0,'#ff7aa8');
@@ -160,7 +182,7 @@ const CH=[
   ext(b,'-30,-22 30,-22 34,4 -34,4',bp,-.66,.66,'#f7f7f2');
   ext(b,'-36,0 36,0 50,20 -50,20',bp,-.76,.76,'#23284a');
   ext(b,'-30,-20 -10,-14 -12,2 -32,-2',bp,.66,.74,'#1c1c24');ext(b,'-12,-22 2,-22 16,4 6,4',bp,.66,.72,'#f7f7f2');}},
-{k:'thach',name:'Hắc Thạch',col:'#2f9e5b',hand:SKIN,shoe:'#f2f2f2',sole:'#2f9e5b',
+{k:'thach',role:'can-chien',name:'Hắc Thạch',col:'#2f9e5b',hand:SKIN,shoe:'#f2f2f2',sole:'#2f9e5b',
  build(h,b){
   ext(h,'-58,-58 -72,-100 -48,-96 -40,-128 -16,-108 4,-136 20,-108 46,-126 46,-96 72,-98 58,-58',hp,-1.8,1.0,'#26262e');
   ext(h,'-55,-66 -57,-98 -30,-108 0,-112 30,-108 57,-98 55,-66 42,-82 28,-70 14,-90 -2,-74 -18,-92 -32,-72 -44,-86',hp,.9,1.75,'#26262e');
@@ -199,13 +221,15 @@ const R_ARENA=15;
 const blob=(r)=>{const m=new T3.Mesh(new T3.CircleGeometry(r,16),new T3.MeshBasicMaterial({color:0,transparent:true,opacity:.18,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.03;scene.add(m);return m};
 
 // ===== người chơi
-const P={pos:new T3.Vector3(0,0,4),vy:0,face:Math.PI,act:null,t:0,ground:true,hitSet:new Set(),char:null,rig:null,shadow:blob(1.6),dash:0,sp:1};
+const PS=.7; // tỉ lệ kích thước nhân vật trong game, giữ nguyên kiểu dáng
+const P={pos:new T3.Vector3(0,0,4),vy:0,face:Math.PI,act:null,t:0,ground:true,hitSet:new Set(),char:null,rig:null,shadow:blob(1.6*PS),dash:0,sp:1};
 const shield=new T3.Mesh(new T3.CircleGeometry(1.6,6),new T3.MeshBasicMaterial({color:'#9fd8ff',transparent:true,opacity:.45,side:T3.DoubleSide}));
+const pointer=(()=>{const s=new T3.Shape();s.moveTo(0,.7);s.lineTo(.55,-.2);s.lineTo(0,.05);s.lineTo(-.55,-.2);s.closePath();const m=new T3.Mesh(new T3.ShapeGeometry(s).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({color:'#d0142f',transparent:true,opacity:.6,depthWrite:false}));scene.add(m);return m})();
 const buildPlayer=i=>{if(P.wrap)scene.remove(P.wrap);P.act=null;const c=CH[i];const ch=makeChar(c);const rig=new T3.Group(),wrap=new T3.Group();ch.position.y=-2.2;rig.add(ch);rig.position.y=2.2;wrap.add(rig);shield.position.set(0,0,2.2);rig.add(shield);shield.visible=false;
  if(c.k==='lien'){P.weapon=null;P.bow=makeBow();ch.add(P.bow);P.strings=[0,1].map(()=>{const m=new T3.Mesh(BOXG,new T3.MeshBasicMaterial({color:'#f7f3ea'}));m.visible=false;ch.add(m);return m});P.nock=makeArrow();P.nock.visible=false;ch.add(P.nock)}
  else{P.bow=null;P.weapon=makeWeapon(c.k);ch.userData.hands[1].add(P.weapon)}
  const S=SP[c.k];$('spname').textContent=S.name;$('spbar').style.setProperty('--spc',S.col);
- scene.add(wrap);P.char=ch;P.rig=rig;P.wrap=wrap;P.ci=i};
+ wrap.scale.setScalar(PS);scene.add(wrap);P.char=ch;P.rig=rig;P.wrap=wrap;P.ci=i};
 // ===== bao cát
 const BAGS=[];
 const makeBag=(x,z)=>{const g=new T3.Group(),piv=new T3.Group();g.add(piv);
@@ -228,27 +252,29 @@ const bump=()=>{const el=$('combo');el.style.transform='scale(1.25)';setTimeout(
 const addHit=n=>{score+=n*(1+Math.floor(combo/5));combo++;comboT=1.4;$('score').textContent=score;$('combo').innerHTML=combo>1?`${combo} combo<small>${combo>=10?'Tuyệt vời!':combo>=5?'Hay lắm!':''}</small>`:'';bump()};
 
 // ===== động tác
-const ACT={punch:{d:.34,hit:[.3,.5],r:2.9,h:2.0,pow:1},upper:{d:.62,hit:[.32,.5],r:2.6,h:2.6,pow:1.2,launch:1},kick:{d:.46,hit:[.28,.5],r:3.0,h:1.2,pow:1.4},
+const HOLD=['block','crouch'];
+const ACT={crouch:{d:9},dflip:{d:.9},roll:{d:.5},punch:{d:.34,hit:[.3,.5],r:2.9,h:2.0,pow:1},upper:{d:.62,hit:[.32,.5],r:2.6,h:2.6,pow:1.2,launch:1},kick:{d:.46,hit:[.28,.5],r:3.0,h:1.2,pow:1.4},
  fkick:{d:.7,hit:[.12,.7],r:3.0,h:1.6,pow:2},spin:{d:.62,hit:[.25,.8],r:3.3,h:1.4,pow:1.5,all:1},flip:{d:.8},block:{d:9},dash:{d:.28}};
-const start=name=>{if(name==='sp'){if(P.sp<1||!P.ground||(P.act&&P.act.n==='sp')){spFail();return}const k=CH[P.ci].k;ACT.sp={d:SP[k].d};P.act={n:'sp',k};P.t=0;P.sp=0;P.hitSet.clear();banner(SP[k]);return}
- if(P.act&&P.act.n!=='block'&&P.t<ACT[P.act.n].d*.7&&!(P.act.n==='punch'&&name==='punch'&&P.t>.22))return;
+const start0=name=>{if(name==='atk'){const k=CH[P.ci].k;ACT.atk=Object.assign({},AT[k]);if(P.act&&!HOLD.includes(P.act.n)&&!(P.act.n==='atk'&&P.t>ACT.atk.d*.6)&&P.t<ACT[P.act.n].d*.7)return;P.alt=!P.alt;P.act={n:'atk',k,alt:P.alt};P.t=0;P.hitSet.clear();return}
+ if(name==='sp'){if(P.sp<1||!P.ground||(P.act&&P.act.n==='sp')){spFail();return}const k=CH[P.ci].k;ACT.sp={d:SP[k].d};P.act={n:'sp',k};P.t=0;P.sp=0;P.hitSet.clear();banner(SP[k]);return}
+ if(P.act&&!HOLD.includes(P.act.n)&&P.t<ACT[P.act.n].d*.7&&!(P.act.n===name&&(name==='punch'||name==='atk')&&P.t>ACT[name].d*.6))return;
  if(name==='kick'&&!P.ground)name='fkick';
  P.act={n:name};P.t=0;P.hitSet.clear();
  if(name==='upper'&&P.ground){P.vy=8;P.ground=false}
- if(name==='flip'&&P.ground){P.vy=13;P.ground=false}
+ if(name==='flip'&&P.ground){P.vy=15;P.ground=false}
  if(name==='fkick'){P.vy=Math.max(P.vy,3)}
  if(name==='dash')dust(P.pos)};
 const lerp=(a,b,k)=>a+(b-a)*k;
 const sm=x=>x<0?0:x>1?1:x*x*(3-2*x);
-const applyPose=(dt,time)=>{const u=P.char.userData,H=u.hands,F=u.feet,rig=P.rig;
+const applyPose0=(dt,time)=>{const u=P.char.userData,H=u.hands,F=u.feet,rig=P.rig;
  const moving=P.moveAmt>.1;const ph=time*(moving?12:2.4);
- rig.rotation.set(0,0,0);rig.position.set(0,2.2,0);P.char.scale.set(1,1,1);
+ rig.rotation.set(0,0,0);rig.position.set(0,2.2,0);rig.scale.set(1,1,1);P.char.scale.set(1,1,1);
  H[0].position.set(-1.5,.85+Math.sin(ph)*.08,.9+(moving?Math.sin(ph)*.4:0));H[1].position.set(1.5,.85+Math.sin(ph+1.6)*.08,.9-(moving?Math.sin(ph)*.4:0));H[0].scale.setScalar(1);H[1].scale.setScalar(1);
  F.forEach((f,i)=>{f.position.copy(f.userData.base);f.rotation.set(0,0,0);f.scale.setScalar(1);if(moving&&P.ground){f.position.z+=Math.sin(ph+i*Math.PI)*.45;f.position.y+=Math.max(0,Math.cos(ph+i*Math.PI))*.3}});
  if(moving&&P.ground)rig.position.y+=Math.abs(Math.sin(ph))*.15;
  if(!P.ground&&!P.act){F[0].position.y+=.25;F[1].position.y+=.25;rig.rotation.x=.08}
  shield.visible=false;
- if(P.weapon){P.weapon.visible=false;P.weapon.rotation.set(0,0,0);P.weapon.scale.set(1,1,1)}if(P.bow){P.bow.visible=false;P.strings.forEach(m=>m.visible=false);P.nock.visible=false}
+ const isSp=P.act&&P.act.n==='sp';if(P.weapon){P.weapon.visible=true;const r=REST[CH[P.ci].k];if(isSp){P.weapon.rotation.set(0,0,0);P.weapon.scale.set(1,1,1)}else{P.weapon.rotation.set(...r.rot);P.weapon.scale.set(r.sx,1,1)}}if(P.bow){P.bow.visible=false;P.strings.forEach(m=>m.visible=false);P.nock.visible=false}
  if(!P.act)return;const a=ACT[P.act.n],u2=P.t/a.d;let k;
  switch(P.act.n){
   case 'punch':k=u2<.35?sm(u2/.35):1-sm((u2-.5)/.5);H[1].position.set(lerp(1.5,.5,k),lerp(.85,1.8,k),lerp(.9,3.0,k));H[1].scale.setScalar(1+.5*k);H[0].position.z=.9-.6*k;rig.rotation.x=.15*k;break;
@@ -258,19 +284,67 @@ const applyPose=(dt,time)=>{const u=P.char.userData,H=u.hands,F=u.feet,rig=P.rig
   case 'fkick':k=sm(Math.min(1,u2/.2));F[1].position.y+=.9*k;F[1].position.z+=2.6*k;F[1].rotation.x=-1.5*k;F[1].scale.setScalar(1+.45*k);F[0].position.y+=.5*k;F[0].position.z-=.4*k;rig.rotation.x=-.4*k;H[0].position.set(-1.7,1.6,-.2);H[1].position.set(1.7,1.8,-.2);break;
   case 'spin':k=Math.sin(Math.min(1,u2)*Math.PI);rig.rotation.y=-sm(u2)*Math.PI*2;F[1].position.x+=1.5*k;F[1].position.y+=.9*k;F[1].position.z+=.6*k;F[1].rotation.z=1.2*k;F[1].scale.setScalar(1+.35*k);H[0].position.y+=.6*k;H[1].position.y+=.6*k;break;
   case 'flip':rig.rotation.x=-sm(u2)*Math.PI*2;F.forEach(f=>{f.position.y+=.6*Math.sin(u2*Math.PI)});H[0].position.y+=.5;H[1].position.y+=.5;break;
+  case 'dflip':{const v=Math.min(1,u2);rig.rotation.x=sm(v)*Math.PI*2;const t=Math.sin(v*Math.PI);F.forEach(f=>{f.position.y+=.7*t;f.position.z-=.3*t});H[0].position.set(-1.3,.9+.8*t,1.2);H[1].position.set(1.3,.9+.8*t,1.2);rig.scale.setScalar(1-.12*t);break}
+  case 'roll':{const v=Math.min(1,u2),t=Math.sin(v*Math.PI);rig.rotation.x=v*Math.PI*2;rig.scale.setScalar(1-.42*t);F.forEach(f=>f.position.y+=.5*t);H[0].position.set(-1.4,.8,1.4);H[1].position.set(1.4,.8,1.4);break}
+  case 'crouch':P.char.scale.set(1.14,.72,1);rig.position.y-=.55;H[0].position.set(-1.7,.7,1.1);H[1].position.set(1.7,.7,1.1);break;
   case 'block':H[0].position.set(-.45,2.0,1.9);H[1].position.set(.45,2.5,1.9);rig.rotation.x=.08;P.char.scale.set(1.05,.95,1);shield.visible=true;shield.rotation.z=time*2;break;
+  case 'atk':AT[P.act.k].pose(Math.min(1,u2),H,F,rig,P.act);break;
   case 'sp':SP[P.act.k].pose(Math.min(1,u2),H,F,rig);break;
   case 'dash':k=Math.sin(u2*Math.PI);rig.rotation.x=.35*k;H[0].position.z-=1*k;H[1].position.z-=1*k;break;}};
+const V3=T3.Vector3;
+const REST={xich:{rot:[3.0,0,0],sx:1},lam:{rot:[1.0,0,-.6],sx:.3},thach:{rot:[-1.2,0,0],sx:1}};
+const bowPose=(u,H,rig,T)=>{const [t0,t1,t2,t3]=T;const B=P.bow;B.visible=true;P.strings.forEach(m=>m.visible=true);
+ const k0=sm(u/t0),down=u>t3?sm((u-t3)/(1-t3)):0,on=k0*(1-down);rig.rotation.y=Math.PI/2*on;
+ const grip=new V3(lerp(-2.2,-4.6,on),lerp(1.2,2.1,on),lerp(1.4,0,on));B.position.copy(grip);B.rotation.set(0,-Math.PI/2,0);H[0].position.copy(grip);
+ const pulling=u>=t0&&u<t2,pull=u<t1?sm((u-t0)/(t1-t0)):1,nx=grip.x+1.07;
+ const pt=new V3(pulling?lerp(nx,nx+1.5,pull):nx,grip.y,grip.z);
+ if(pulling)H[1].position.copy(pt);else H[1].position.set(lerp(1.5,-1.2,on),.9+.6*on,lerp(.9,1.6,on));
+ const tp=B.userData.top,bt=B.userData.bot;
+ setSeg(P.strings[0],grip.clone().add(new V3(-tp.z,tp.y,0)),pt,.06);setSeg(P.strings[1],pt,grip.clone().add(new V3(-bt.z,bt.y,0)),.06);
+ if(u>t0*.6&&u<t2){P.nock.visible=true;P.nock.rotation.y=-Math.PI/2;P.nock.position.copy(pt).add(new V3(-1.25,0,0))}
+ if(u>=t2&&u<t2+.14)rig.rotation.z=.12*Math.sin((u-t2)/.14*Math.PI)};
+const slashArc=(alt)=>{const arc=t=>new T3.TorusGeometry(3.4,t,3,18,2.8).rotateX(Math.PI/2).rotateY(-(Math.PI/2-1.4));
+ const g=new T3.Group();const m1=new T3.MeshBasicMaterial({color:'#ff2a3d',transparent:true,depthWrite:false}),m2=new T3.MeshBasicMaterial({color:'#ffffff',transparent:true,depthWrite:false});
+ g.add(new T3.Mesh(arc(.28),m1));g.add(new T3.Mesh(arc(.1),m2));g.position.copy(P.pos).setY(P.pos.y+2.6*PS);g.rotation.set(0,P.face,alt?.25:-.25);g.scale.setScalar(PS);
+ fxFn(g,.26,k=>{m1.opacity=.85*(1-k*k);m2.opacity=1-k*k;g.scale.setScalar(PS*(1+k*.25))})};
+const smash=p=>{p.y=0;shake=Math.max(shake,.3);spark(p.clone().setY(.8),'#f5b915',1.3);dust(p);
+ const m=new T3.Mesh(new T3.RingGeometry(.8,1.1,8).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({color:'#f5b915',transparent:true,side:T3.DoubleSide}));m.position.copy(p).setY(.06);fxFn(m,.35,k=>{m.scale.setScalar(1+k*2.6);m.material.opacity=1-k});
+ for(const b of BAGS){if(b.state!=='ok')continue;const d=b.g.position.clone().sub(p).setY(0);const L=d.length();if(L>3)continue;hurt(b,L>.01?d.normalize():new V3(Math.sin(P.face),0,Math.cos(P.face)),1.8,{launch:5,at:b.g.position.clone().setY(1.2)})}};
+const mix=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k));
+const AT={
+ xich:{d:.36,hit:[.3,.6],r:3.7,h:2,pow:1.2,cone:-.15,
+  pose(u,H,F,rig,A){const W=P.weapon,s=A.alt?1:-1;const RH=[1.5,.85,.9],RR=[3.0,0,0];
+   const S=[2.0*s,1.6,.3],E=[-1.6*s,1.3,1.9],SR=[-.1,1.6*s,0],ER=[-.1,-1.2*s,0];
+   let h,r;if(u<.25){const k=sm(u/.25);h=mix(RH,S,k);r=mix(RR,SR,k)}else if(u<.5){const k=sm((u-.25)/.25);h=mix(S,E,k);r=mix(SR,ER,k);rig.rotation.y=-.35*s*k}else if(u<.75){h=E;r=ER;rig.rotation.y=-.35*s}else{const k=sm((u-.75)/.25);h=mix(E,RH,k);r=mix(ER,RR,k);rig.rotation.y=-.35*s*(1-k)}
+   H[1].position.set(...h);W.rotation.set(...r);H[0].position.set(-1.6,1.0,.5);rig.rotation.x=.1},
+  tick(u,dt,fwd,A){if(u>=.27&&!A.f){A.f=1;slashArc(A.alt)}}},
+ lam:{d:.42,
+  pose(u,H,F,rig){const W=P.weapon;W.scale.set(u<.2?lerp(.3,1,sm(u/.2)):u>.75?lerp(1,.3,sm((u-.75)/.25)):1,1,1);
+   const S=[1.9,2.4,.2],E=[-.4,1.3,2.3],RH=[1.5,.85,.9];let h,rx;
+   if(u<.3){const k=sm(u/.3);h=mix(RH,S,k);rx=lerp(1,-.3,k)}else if(u<.5){const k=sm((u-.3)/.2);h=mix(S,E,k);rx=lerp(-.3,1.5,k);rig.rotation.x=.15*k}else{const k=u>.7?sm((u-.7)/.3):0;h=mix(E,RH,k);rx=lerp(1.5,1,k);rig.rotation.x=.15*(1-k)}
+   H[1].position.set(...h);W.rotation.set(rx,0,0)},
+  tick(u,dt,fwd,A){if(u>=.45&&!A.f){A.f=1;crescent(P.pos.clone().addScaledVector(fwd,2.6*PS).setY(P.pos.y+2.2*PS),fwd,{s:.8,speed:20,life:(roleOf().range-2.6)/20,pow:1,launch:0,r:1.6,special:0})}}},
+ lien:{d:.55,
+  pose(u,H,F,rig){bowPose(u,H,rig,[.2,.48,.6,.78])},
+  tick(u,dt,fwd,A){if(u>=.6&&!A.f){A.f=1;const st=new V3(0,2.1,4.2).multiplyScalar(PS).applyAxisAngle(UP,P.face).add(P.pos);shootArrow(st,fwd,{pow:1.3,speed:36,life:(roleOf().range-4.2)/36,stop:1,special:0})}}},
+ thach:{d:.62,
+  pose(u,H,F,rig){const W=P.weapon;const RH=[1.5,.85,.9],U=[1.0,3.3,-.3],D=[.4,1.2,2.0];let h,rx;
+   if(u<.35){const k=sm(u/.35);h=mix(RH,U,k);rx=lerp(-1.2,-.5,k);rig.rotation.x=-.1*k;P.char.scale.set(1+.06*k,1-.06*k,1)}else if(u<.5){const k=sm((u-.35)/.15);h=mix(U,D,k);rx=lerp(-.5,1.9,k);rig.rotation.x=lerp(-.1,.25,k)}else if(u<.75){h=D;rx=1.9;rig.rotation.x=.25}else{const k=sm((u-.75)/.25);h=mix(D,RH,k);rx=lerp(1.9,-1.2,k);rig.rotation.x=.25*(1-k)}
+   H[1].position.set(...h);H[0].position.set(h[0]-.7,h[1]-.1,h[2]-.1);W.rotation.set(rx,0,0)},
+  tick(u,dt,fwd,A){if(u>=.5&&!A.f){A.f=1;smash(P.pos.clone().addScaledVector(fwd,4.2*PS))}}}};
+const applyPose=(dt,time)=>{applyPose0(dt,time);const ch=CH[P.ci];
+ if(ch.k==='lien'&&!(P.act&&(P.act.n==='sp'||P.act.n==='atk'))){const H=P.char.userData.hands,B=P.bow;H[0].position.x-=.9;B.visible=true;B.position.copy(H[0].position);B.rotation.set(0,0,.3);
+  const tp=B.userData.top.clone().applyEuler(B.rotation).add(B.position),bt=B.userData.bot.clone().applyEuler(B.rotation).add(B.position);P.strings[0].visible=true;setSeg(P.strings[0],tp,bt,.06)}};
 const hitBags=()=>{if(!P.act)return;const a=ACT[P.act.n];if(!a.hit)return;const u2=P.t/a.d;if(u2<a.hit[0]||u2>a.hit[1])return;
  const fwd=new T3.Vector3(Math.sin(P.face),0,Math.cos(P.face));
  for(const b of BAGS){if(b.state!=='ok'||P.hitSet.has(b))continue;const d=new T3.Vector3().subVectors(b.g.position,P.pos);d.y=0;const dist=d.length();
-  if(dist>a.r+.6)continue;if(!a.all&&d.clone().normalize().dot(fwd)<.35)continue;
+  if(dist>a.r*PS+.6)continue;if(!a.all&&d.clone().normalize().dot(fwd)<(a.cone??.35))continue;
   P.hitSet.add(b);const dir=d.lengthSq()>0?d.normalize():fwd.clone();
-  hurt(b,dir,a.pow,{launch:a.launch?11:0,at:b.g.position.clone().add(new T3.Vector3(-dir.x*.9,(a.h||1.5)+P.pos.y*.5,-dir.z*.9))})}};
+  hurt(b,dir,a.pow,{launch:a.launch?11:0,at:b.g.position.clone().add(new T3.Vector3(-dir.x*.9,(a.h||1.5)*PS+P.pos.y*.5,-dir.z*.9))})}};
 const hurt=(b,dir,pow,o={})=>{b.tv.x+=dir.x*pow*4.5;b.tv.y+=dir.z*pow*4.5;b.hp-=pow;
  const at=o.at||b.g.position.clone().add(new T3.Vector3(-dir.x*.9,2,-dir.z*.9));spark(at,o.col||'#f5b915',1+pow*.3);shake=Math.max(shake,.12+pow*.08);
  if(o.launch)b.lv=Math.max(b.lv,o.launch);addHit(Math.round(pow*10));if(!o.special)P.sp=Math.min(1,P.sp+.08);
- if(b.hp<=0){b.state='fly';b.vel.set(dir.x*14,9,dir.z*14);b.spin=(Math.random()-.5)*14;b.timer=0;spark(at,'#ff5a6e',2.2);shake=Math.max(shake,.45);addHit(20)}};
+ if(b.hp<=0){b.state='fly';b.vel.set(dir.x*14,9,dir.z*14);b.spin=(Math.random()-.5)*14;b.timer=0;spark(at,'#ff5a6e',2.2);shake=Math.max(shake,.45);addHit(20);if(b.enemy){score+=80;$('score').textContent=score;pop('Hạ Mộc Nhân! +100','#ff5a6e')}}};
 
 // ===== chiêu đặc biệt
 const UP=new T3.Vector3(0,1,0),ZV=new T3.Vector3(0,0,1),BOXG=new T3.BoxGeometry(1,1,1);
@@ -297,14 +371,14 @@ const bolt=(p,sz=1)=>{const g=new T3.Group();const seg=(a,b,s)=>{const o=new T3.
 const swirl=p=>{const m=new T3.Mesh(new T3.TorusGeometry(2.3,.14,4,16).rotateX(Math.PI/2),new T3.MeshBasicMaterial({color:'#2ec4b6',transparent:true}));m.position.copy(p).setY(1.2);
  fxFn(m,.5,(k,dt)=>{m.position.y+=dt*5;m.rotation.y+=dt*12;m.scale.setScalar(1+k*.6);m.material.opacity=1-k})};
 const PJ=[];
-const crescent=(pos,dir)=>{const g=new T3.Group();const arc=t=>new T3.TorusGeometry(1.35,t,4,10,Math.PI).rotateX(Math.PI/2);
+const crescent=(pos,dir,o={})=>{const g=new T3.Group();const arc=t=>new T3.TorusGeometry(1.35,t,4,10,Math.PI).rotateX(Math.PI/2);
  g.add(new T3.Mesh(arc(.22),new T3.MeshBasicMaterial({color:'#bff3ee'})));g.add(new T3.Mesh(arc(.34),BK));
  const petals=new T3.Group();for(let i=0;i<5;i++){const pt=new T3.Mesh(new T3.TetrahedronGeometry(.22,0),mat('#ff9ab5'));pt.position.set(Math.sin(i*1.3)*1.2,(i%3-1)*.4,Math.cos(i*1.3)*.6);petals.add(pt)}g.add(petals);
  g.position.copy(pos);g.rotation.y=Math.atan2(dir.x,dir.z);scene.add(g);
- PJ.push({m:g,v:dir.clone().multiplyScalar(17),t:0,life:.95,r:2,pow:1.6,launch:7,col:'#bff3ee',hit:new Set(),upd:(p,dt)=>{petals.rotation.z+=dt*9;const s=p.t>p.life*.7?1-(p.t-p.life*.7)/(p.life*.3):1;g.scale.setScalar(Math.max(.05,s)*(1+p.t*.5))}})};
-const shootArrow=(pos,dir)=>{const g=makeArrow();g.position.copy(pos);g.rotation.y=Math.atan2(dir.x,dir.z);
+ const sc=o.s||1;PJ.push({m:g,v:dir.clone().multiplyScalar(o.speed||17),t:0,life:o.life||.95,r:o.r||2,pow:o.pow||1.6,launch:o.launch??7,special:o.special??1,col:'#bff3ee',hit:new Set(),upd:(p,dt)=>{petals.rotation.z+=dt*9;const s=p.t>p.life*.7?1-(p.t-p.life*.7)/(p.life*.3):1;g.scale.setScalar(sc*Math.max(.05,s)*(1+p.t*.5))}})};
+const shootArrow=(pos,dir,o={})=>{const g=makeArrow();g.position.copy(pos);g.rotation.y=Math.atan2(dir.x,dir.z);
  const tr=new T3.Mesh(new T3.BoxGeometry(.12,.12,1).translate(0,0,-.5),new T3.MeshBasicMaterial({color:'#ff2a3d',transparent:true,opacity:.65}));tr.position.z=-1.2;g.add(tr);scene.add(g);
- PJ.push({m:g,v:dir.clone().multiplyScalar(42),t:0,life:.8,r:1.5,pow:4,launch:0,col:'#f5b915',hit:new Set(),upd:p=>{tr.scale.z=Math.min(7,p.t*70)}})};
+ PJ.push({m:g,v:dir.clone().multiplyScalar(o.speed||42),t:0,life:o.life||.8,r:1.5,pow:o.pow||4,launch:0,stop:o.stop,special:o.special??1,col:'#f5b915',hit:new Set(),upd:p=>{tr.scale.z=Math.min(7,p.t*70)}})};
 const charge=()=>{const m=new T3.Mesh(BOXG,new T3.MeshBasicMaterial({color:'#3ddc84',transparent:true}));const a=Math.random()*Math.PI*2;m.scale.set(.1,1.4,.1);m.position.set(P.pos.x+Math.sin(a)*2.4,P.pos.y+1+Math.random()*2,P.pos.z+Math.cos(a)*2.4);
  fxFn(m,.35,(k,dt)=>{m.position.y+=dt*9;m.material.opacity=1-k})};
 const quake=p=>{p.y=0;shake=.85;spark(p.clone().setY(1),'#f5b915',2.4);dust(p);dust(p);
@@ -338,19 +412,10 @@ const SP={
    else if(u<.64){const k=sm((u-.5)/.14);H[1].position.set(lerp(1.9,1.1,k),lerp(1.4,3.6,k),lerp(.6,.2,k));W.rotation.set(-.4*k,0,0);rig.rotation.x=-.12*k}
    else{const k=sm((u-.64)/.1);H[1].position.set(lerp(1.1,.5,k),lerp(3.6,1.2,k),lerp(.2,2.3,k));W.rotation.set(lerp(-.4,1.5,k),0,0);rig.rotation.x=.25*k*(u>.85?1-sm((u-.85)/.15):1)}},
   tick(u,dt,fwd,A){if(u>=.15&&!A.sw){A.sw=1;swirl(P.pos)}
-   if(u>=.68&&!A.f){A.f=1;shake=.18;for(const a of [-.4,0,.4]){const dir=fwd.clone().applyAxisAngle(UP,a);crescent(P.pos.clone().addScaledVector(dir,1.8).setY(1.7),dir)}}}},
+   if(u>=.68&&!A.f){A.f=1;shake=.18;for(const a of [-.4,0,.4]){const dir=fwd.clone().applyAxisAngle(UP,a);crescent(P.pos.clone().addScaledVector(dir,1.8*PS).setY(1.7*PS),dir)}}}},
  lien:{d:1.15,name:'Xuyên Tâm Tiễn',col:'#ff6f9c',
-  pose(u,H,F,rig){const B=P.bow;B.visible=true;P.strings.forEach(m=>m.visible=true);
-   const k0=sm(u/.15),down=u>.85?sm((u-.85)/.15):0,on=k0*(1-down);rig.rotation.y=Math.PI/2*on;
-   const grip=new T3.Vector3(lerp(-2.2,-4.6,on),lerp(1.2,2.1,on),lerp(1.4,0,on));B.position.copy(grip);B.rotation.y=-Math.PI/2;H[0].position.copy(grip);
-   const pulling=u>=.15&&u<.66,pull=u<.55?sm((u-.15)/.4):1,nx=grip.x+1.07;
-   const pt=new T3.Vector3(pulling?lerp(nx,nx+1.5,pull):nx,grip.y,grip.z);
-   if(pulling)H[1].position.copy(pt);else H[1].position.set(lerp(1.5,-1.2,on),.9+.6*on,lerp(.9,1.6,on));
-   const tp=B.userData.top,bt=B.userData.bot;
-   setSeg(P.strings[0],grip.clone().add(new T3.Vector3(-tp.z,tp.y,0)),pt,.06);setSeg(P.strings[1],pt,grip.clone().add(new T3.Vector3(-bt.z,bt.y,0)),.06);
-   if(u>.1&&u<.66){P.nock.visible=true;P.nock.rotation.y=-Math.PI/2;P.nock.position.copy(pt).add(new T3.Vector3(-1.25,0,0))}
-   if(u>=.66&&u<.8)rig.rotation.z=.12*Math.sin((u-.66)/.14*Math.PI)},
-  tick(u,dt,fwd,A){if(u>=.66&&!A.f){A.f=1;const st=new T3.Vector3(0,2.1,4.2).applyAxisAngle(UP,P.face).add(P.pos);shootArrow(st,fwd);P.pos.addScaledVector(fwd,-.5);shake=.15}}},
+  pose(u,H,F,rig){bowPose(u,H,rig,[.15,.55,.66,.85])},
+  tick(u,dt,fwd,A){if(u>=.66&&!A.f){A.f=1;const st=new T3.Vector3(0,2.1,4.2).multiplyScalar(PS).applyAxisAngle(UP,P.face).add(P.pos);shootArrow(st,fwd);P.pos.addScaledVector(fwd,-.5);shake=.15}}},
  thach:{d:1.2,name:'Địa Chấn Chuỳ',col:'#3ddc84',
   pose(u,H,F,rig){const W=P.weapon;W.visible=true;
    if(u<.18){const k=sm(u/.18);P.char.scale.set(1+.16*k,1-.2*k,1);H[1].position.set(1.7,.8,lerp(.9,-.2,k));W.rotation.set(-1.4,0,0);H[0].position.set(-1.6,.7,.4)}
@@ -358,23 +423,106 @@ const SP={
     H[1].position.set(lerp(.4,.3,sw),lerp(3.8,1.2,sw),lerp(-.2,2.1,sw));H[0].position.set(lerp(-.4,-.3,sw),lerp(3.6,1.1,sw),lerp(-.2,1.9,sw));W.rotation.set(lerp(-.4,1.9,sw),0,0);rig.rotation.x=lerp(-.15,.3,sw);F.forEach(f=>f.position.y+=.3)}
    else{const k=u>.82?sm((u-.82)/.18):0;H[1].position.set(lerp(.3,1.6,k),lerp(1.2,.9,k),lerp(2.1,.8,k));H[0].position.set(lerp(-.3,-1.5,k),lerp(1.1,.85,k),lerp(1.9,.9,k));W.rotation.set(lerp(1.9,1.3,k),0,0);rig.rotation.x=.3*(1-k);P.char.scale.set(1+.08*(1-k),1-.1*(1-k),1)}},
   tick(u,dt,fwd,A){if(u>=.2&&u<.55){A.g=(A.g||0)-dt;if(A.g<=0){A.g=.04;charge()}}
-   if(u>=.62&&!A.s){A.s=1;quake(P.pos.clone().addScaledVector(fwd,4.3))}}}};
+   if(u>=.62&&!A.s){A.s=1;quake(P.pos.clone().addScaledVector(fwd,4.3*PS))}}}};
 const banner=s=>{const el=$('banner');el.textContent=s.name;el.style.color=s.col;el.classList.remove('show');void el.offsetWidth;el.classList.add('show')};
 const spFail=()=>{const el=$('spbar');el.classList.remove('no');void el.offsetWidth;el.classList.add('no')};
 
+// ===== điều hướng đòn đánh
+const inputDir=()=>{let mx=(keys.has('right')?1:0)-(keys.has('left')?1:0)+joy.x,mz=(keys.has('down')?1:0)-(keys.has('up')?1:0)+joy.y;if(Math.hypot(mx,mz)<.3)return null;
+ const cy=Math.cos(camYawS),sy=Math.sin(camYawS);return Math.atan2(mx*cy+mz*sy,-mx*sy+mz*cy)};
+// Vai trò quyết định tầm đánh thường. Nhân vật mới chỉ cần ghi role:'xa-thu' hoặc role:'can-chien' trong CH.
+const ROLE={'xa-thu':{name:'Xạ thủ',range:16},'can-chien':{name:'Cận chiến',range:7}};
+const roleOf=()=>ROLE[CH[P.ci].role]||ROLE['can-chien'];
+const aimRange=n=>n==='sp'?20:n==='atk'?roleOf().range:7;
+const autoAim=n=>{let best=null,bd=1e9;const f=new T3.Vector3(Math.sin(P.face),0,Math.cos(P.face));
+ for(const b of BAGS){if(b.state!=='ok')continue;const d=b.g.position.clone().sub(P.pos).setY(0);const L=d.length();if(L>aimRange(n)||L<.01)continue;const c=d.clone().normalize().dot(f);if(c<.17)continue;const score=L*(2-c);if(score<bd){bd=score;best=b}}
+ return best};
+const aimMark=b=>{const m=new T3.Mesh(new T3.RingGeometry(1.25,1.5,8).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({color:'#f5b915',transparent:true,side:T3.DoubleSide,depthWrite:false}));m.position.copy(b.g.position).setY(.07);fxFn(m,.35,k=>{m.material.opacity=1-k;m.scale.setScalar(1.3-k*.3)})};
+const start=name=>{if(['block','dash','crouch'].includes(name)&&!inputDir())return start0(name);const old=P.face,before=P.act;let tgt=null;
+ const dirA=inputDir();if(dirA!==null)P.face=dirA;else{tgt=autoAim(name);if(tgt){const d=tgt.g.position.clone().sub(P.pos);P.face=Math.atan2(d.x,d.z)}}
+ start0(name);if(P.act===before)P.face=old;else if(tgt)aimMark(tgt)};
+// ===== đối thủ Mộc Nhân: đòn tầm cao (cúi để né) và tầm trung (nhảy hoặc né ngang để né)
+let foeOn=true,over=false;P.hp=100;P.inv=0;
+const FOE=(()=>{const g=new T3.Group(),piv=new T3.Group();g.add(piv);
+ const part=(geo,col,y,z=0)=>{const m=add(piv,geo.translate(0,y,z),col);return m};
+ part(new T3.CylinderGeometry(1.1,1.25,.5,8),'#3a2418',.25);
+ part(new T3.CylinderGeometry(1.0,1.1,2.4,8),'#8a5a3a',1.7);
+ part(new T3.BoxGeometry(2.3,1.7,1.9),'#a8744c',3.8);
+ part(new T3.BoxGeometry(1.9,.42,.2),'#2a2a33',3.95,.95);
+ const eye=new T3.Mesh(new T3.BoxGeometry(1.5,.16,.1).translate(0,3.95,1.06),new T3.MeshBasicMaterial({color:'#ff3b3b'}));piv.add(eye);
+ for(const s of [-1,1]){part(new T3.BoxGeometry(1.6,.35,.35),'#6b4a3a',2.4,0).position.x=0;const arm=new T3.Group();add(arm,new T3.BoxGeometry(1.5,.38,.38).translate(s*.75,0,0),'#6b4a3a');arm.position.set(s*1.0,2.5,0);piv.add(arm);piv.userData['arm'+(s>0?'R':'L')]=arm}
+ for(const y of [1.0,2.4])part(new T3.CylinderGeometry(1.08,1.08,.18,8),'#2a2a33',y);
+ g.position.set(0,0,-9);scene.add(g);
+ const bar=new T3.Group();const bg=new T3.Mesh(new T3.PlaneGeometry(3.2,.42),new T3.MeshBasicMaterial({color:'#111',depthTest:false}));const fill=new T3.Mesh(new T3.PlaneGeometry(3,.26).translate(1.5,0,0),new T3.MeshBasicMaterial({color:'#ff3b3b',depthTest:false}));fill.position.set(-1.5,0,.01);bg.renderOrder=30;fill.renderOrder=31;bar.add(bg,fill);scene.add(bar);
+ const b={g,piv,home:new T3.Vector3(0,0,-9),tilt:new T3.Vector2(),tv:new T3.Vector2(),hp:30,hpMax:30,enemy:1,state:'ok',vel:new T3.Vector3(),spin:0,timer:0,shadow:blob(1.4),lift:0,lv:0,bar,fill,eye,ai:{ph:'idle',t:2.5}};BAGS.push(b);return b})();
+const HZ=[];let telM=null,telLine=null;
+const warn=(txt,cls)=>{const el=$('warn');el.className='warn '+(cls||'');el.textContent=txt||''};
+const pop=(txt,col)=>{const el=document.createElement('div');el.className='pop';el.textContent=txt;el.style.color=col||'#f5b915';game.appendChild(el);setTimeout(()=>el.remove(),800)};
+const updHP=()=>{$('hpfill').style.width=Math.max(0,P.hp)+'%';$('hpnum').textContent=Math.max(0,P.hp)};
+const pSpan=()=>{const low=P.act&&(P.act.n==='crouch'||P.act.n==='roll')&&P.ground;return [P.pos.y,P.pos.y+(low?2.9*PS:5.4*PS)]};
+const hitPlayer=(dmg,from)=>{if(P.inv>0||over)return false;P.hp-=dmg;P.inv=1.1;updHP();
+ const d=P.pos.clone().sub(from).setY(0);if(d.lengthSq()<.01)d.set(0,0,1);d.normalize();P.pos.addScaledVector(d,1.6);P.vy=6;P.ground=false;P.act=null;
+ shake=Math.max(shake,.45);spark(P.pos.clone().setY(P.pos.y+3),'#ff3b3b',1.6);combo=0;$('combo').innerHTML='';
+ game.classList.remove('hurt');void game.offsetWidth;game.classList.add('hurt');pop('−'+dmg,'#ff3b3b');
+ if(P.hp<=0){over=true;$('over').hidden=false;warn('');clearTel()}return true};
+const clearTel=()=>{if(telM){scene.remove(telM);telM=null}if(telLine){scene.remove(telLine);telLine=null}};
+const restart=()=>{P.hp=100;updHP();over=false;$('over').hidden=true;score=0;$('score').textContent=0;P.pos.set(0,0,4);P.vy=0;P.ground=true;P.act=null;
+ FOE.state=foeOn?'ok':'off';FOE.g.visible=foeOn;FOE.hp=FOE.hpMax;FOE.g.position.set(0,0,-9);FOE.g.rotation.set(0,0,0);FOE.ai={ph:'idle',t:2.5};HZ.forEach(h=>scene.remove(h.m));HZ.length=0;clearTel();warn('')};
+const fireHigh=()=>{const m=new T3.Mesh(new T3.TorusGeometry(1,.22,4,24).rotateX(Math.PI/2),new T3.MeshBasicMaterial({color:'#ff3b3b',transparent:true,opacity:.9}));
+ const o=new T3.Mesh(new T3.TorusGeometry(1,.36,4,24).rotateX(Math.PI/2),BK);m.add(o);
+ const c=FOE.g.position.clone();m.position.set(c.x,3.8,c.z);scene.add(m);HZ.push({kind:'high',m,c,r:1.6,done:false})};
+const fireMid=()=>{const m=new T3.Mesh(new T3.IcosahedronGeometry(.75,0),new T3.MeshBasicMaterial({color:'#f5b915'}));m.add(new T3.Mesh(new T3.IcosahedronGeometry(.95,0),BK));
+ const st=FOE.g.position.clone().setY(2.0);const d=P.pos.clone().sub(st).setY(0).normalize();st.addScaledVector(d,1.6);m.position.copy(st);scene.add(m);
+ HZ.push({kind:'mid',m,v:d.multiplyScalar(16),t:0,was:1,done:false})};
+const foeTick=(dt,time)=>{const F=FOE;
+ F.bar.visible=F.state==='ok';if(F.state==='ok'){F.bar.position.copy(F.g.position).setY(5.6+F.lift);F.bar.quaternion.copy(camera.quaternion);F.fill.scale.x=Math.max(.001,F.hp/F.hpMax)}
+ if(P.inv>0){P.inv-=dt;P.wrap.visible=Math.floor(time*18)%2===0||P.inv<=0}else P.wrap.visible=true;
+ // các đòn đang bay
+ for(let i=HZ.length-1;i>=0;i--){const h=HZ[i];let dead=false;
+  if(h.kind==='high'){const pr=h.r;h.r+=12*dt;h.m.scale.set(h.r,1,h.r);const dist=Math.hypot(P.pos.x-h.c.x,P.pos.z-h.c.z);
+   if(!h.done&&pr<dist&&dist<=h.r){h.done=true;const [lo,hi]=pSpan();if(lo<4.4&&hi>3.2){hitPlayer(20,h.c)}else if(!over){pop('Né!');score+=5;$('score').textContent=score}}
+   h.m.material.opacity=.9*(1-h.r/18);if(h.r>18)dead=true}
+  else{h.t+=dt;h.m.position.addScaledVector(h.v,dt);h.m.rotation.x+=dt*8;h.m.rotation.y+=dt*6;
+   const rel=P.pos.clone().sub(h.m.position).setY(0);const along=rel.dot(h.v)/h.v.length();const lat=Math.sqrt(Math.max(0,rel.lengthSq()-along*along));
+   if(!h.done&&Math.abs(along)<.9&&lat<1.9){const [lo]=pSpan();if(lo<2.75){if(hitPlayer(15,h.m.position))dead=true;h.done=true}}
+   if(!h.done&&along<0&&h.was>=0){h.done=true;if(lat<4&&!over){pop('Né!');score+=5;$('score').textContent=score}}h.was=along;
+   if(h.t>2||Math.hypot(h.m.position.x,h.m.position.z)>R_ARENA+4)dead=true}
+  if(dead){scene.remove(h.m);HZ.splice(i,1)}}
+ if(!foeOn||F.state!=='ok'||over){if(F.state!=='ok'){clearTel();if(F.ai.ph==='tele'){F.ai.ph='idle';F.ai.t=2;warn('')}}return}
+ // quay mặt về người chơi và giữ khoảng cách
+ const d=P.pos.clone().sub(F.g.position).setY(0),dist=d.length();const want=Math.atan2(d.x,d.z);let da=want-F.g.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));F.g.rotation.y+=da*Math.min(1,dt*5);
+ const A=F.ai,armL=F.piv.userData.armL,armR=F.piv.userData.armR;armL.rotation.set(0,0,0);armR.rotation.set(0,0,0);
+ if(A.ph==='idle'||A.ph==='cool'){if(dist>0.1){const n=d.clone().normalize();if(dist>11)F.g.position.addScaledVector(n,2.6*dt);else if(dist<6.5)F.g.position.addScaledVector(n,-2.2*dt)}
+  const rr=Math.hypot(F.g.position.x,F.g.position.z);if(rr>R_ARENA-2){F.g.position.x*=(R_ARENA-2)/rr;F.g.position.z*=(R_ARENA-2)/rr}
+  F.piv.position.y=F.lift+Math.abs(Math.sin(time*5))*.12;A.t-=dt;
+  if(A.t<=0&&dist<18&&F.lift===0){A.ph='tele';A.kind=Math.random()<.5?'high':'mid';A.tt=.9;
+   if(A.kind==='high'){telM=new T3.Mesh(new T3.TorusGeometry(2.2,.14,4,20).rotateX(Math.PI/2),new T3.MeshBasicMaterial({color:'#ff3b3b',transparent:true}));scene.add(telM);warn('ĐÒN CAO! Giữ S để cúi xuống','hi')}
+   else{telM=new T3.Mesh(new T3.IcosahedronGeometry(.75,0),new T3.MeshBasicMaterial({color:'#f5b915'}));scene.add(telM);telLine=new T3.Mesh(BOXG,new T3.MeshBasicMaterial({color:'#f5b915',transparent:true,opacity:.45,depthWrite:false}));scene.add(telLine);warn('ĐÒN TRUNG! Nhảy (W) hoặc né sang trái/phải','mid')}}}
+ else if(A.ph==='tele'){A.tt-=dt;const k=1-A.tt/.9;
+  if(A.kind==='high'){telM.position.copy(F.g.position).setY(3.8);telM.scale.setScalar(1+.15*Math.sin(time*30));telM.material.opacity=.5+.5*Math.sin(time*25);armL.rotation.y=-1.2*k;armR.rotation.y=1.2*k;F.piv.rotation.y=-.5*k}
+  else{const st=F.g.position.clone().setY(2.0).addScaledVector(d.clone().normalize(),1.6);telM.position.copy(st);telM.scale.setScalar(.2+.8*k);telM.rotation.y+=dt*8;armL.rotation.z=-1*k;armR.rotation.z=1*k;
+   setSeg(telLine,st.clone().setY(.06),P.pos.clone().setY(.06),.25);telLine.scale.y=.02}
+  if(A.tt<=0){clearTel();warn('');if(A.kind==='high'){fireHigh();F.piv.rotation.y=0}else fireMid();A.ph='cool';A.t=1.3+Math.random()*1.3;shake=Math.max(shake,.12)}}
+ if(A.ph==='cool'){F.piv.rotation.y*=.85}};
+
 // ===== điều khiển
 const keys=new Set();let started=false;
-const KM={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d',' ':'space'};
-const press=k=>{if(k==='space'){if(P.ground&&(!P.act||P.act.n==='block'||P.act.n==='punch')){P.vy=12;P.ground=false;if(P.act&&P.act.n==='block')P.act=null}}
- else if(k==='j')start('punch');else if(k==='k')start('kick');else if(k==='u')start('upper');else if(k==='i')start('spin');else if(k==='o')start('flip');
- else if(k==='l')start('block');else if(k==='h')start('sp');else if(k==='shift'){if(P.dash<=0){start('dash');P.dash=.6}}
+const KM={arrowup:'up',arrowdown:'down',arrowleft:'left',arrowright:'right',' ':'space'};
+const free=()=>P.ground&&(!P.act||HOLD.includes(P.act.n)||P.act.n==='punch');
+const press=k=>{if(k==='r'){if(over)restart();return}if(over)return;const dirH=inputDir();
+ if(k==='w'&&dirH!==null&&free()){const cr=P.act&&P.act.n==='crouch';P.face=dirH;P.act={n:'dflip'};P.t=0;P.vy=cr?20:17;P.ground=false;dust(P.pos)}
+ else if(k==='s'&&dirH!==null&&free()){P.face=dirH;P.act={n:'roll'};P.t=0;dust(P.pos)}
+ else if(k==='w'){if(P.ground&&(!P.act||HOLD.includes(P.act.n)||P.act.n==='punch')){const cr=P.act&&P.act.n==='crouch';P.vy=cr?19:15.5;P.ground=false;if(P.act&&HOLD.includes(P.act.n))P.act=null;if(cr)dust(P.pos)}}
+ else if(k==='space')start('atk');else if(k==='s')start('crouch');
+ else if(k==='k')start('kick');else if(k==='u')start('upper');else if(k==='i')start('spin');else if(k==='o')start('flip');
+ else if(k==='l')start('block');else if(k==='f')start('sp');else if(k==='shift'){if(P.dash<=0){start('dash');P.dash=.6}}
  else if(k==='q')camYaw+=Math.PI/4;else if(k==='e')camYaw-=Math.PI/4};
-const release=k=>{if(k==='l'&&P.act&&P.act.n==='block')P.act=null};
+const release=k=>{if(k==='l'&&P.act&&P.act.n==='block')P.act=null;if(k==='s'&&P.act&&P.act.n==='crouch')P.act=null};
 const begin=()=>{if(!started){started=true;$('tip').remove()}game.focus({preventScroll:true})};
 game.addEventListener('pointerdown',begin);
-game.addEventListener('keydown',e=>{let k=e.key.toLowerCase();k=KM[k]||k;if(['w','a','s','d','space','j','k','u','i','o','l','shift','q','e','h'].includes(k)){e.preventDefault();begin();if(!keys.has(k)){keys.add(k);press(k)}}});
+game.addEventListener('keydown',e=>{let k=e.key.toLowerCase();k=KM[k]||k;if(['up','left','right','down','w','s','space','k','u','i','o','l','shift','q','e','f','r'].includes(k)){e.preventDefault();begin();if(!keys.has(k)){keys.add(k);press(k)}}});
 game.addEventListener('keyup',e=>{let k=e.key.toLowerCase();k=KM[k]||k;keys.delete(k);release(k)});
-game.addEventListener('blur',()=>{keys.clear();release('l')});
+game.addEventListener('blur',()=>{keys.clear();release('l');release('s')});
 // cảm ứng
 const isTouch=matchMedia('(pointer: coarse)').matches;if(isTouch)game.classList.add('touch');
 const joy={x:0,y:0,id:null};const J=$('joy'),knob=$('knob');
@@ -388,35 +536,40 @@ let camYaw=0,camYawS=0;const clock=new T3.Clock();let time=0;
 const resize=()=>{const w=game.clientWidth,h=game.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(game);resize();
 const tick=()=>{const dt=Math.min(.05,clock.getDelta());time+=dt;
  // di chuyển theo hướng máy quay
- let mx=(keys.has('d')?1:0)-(keys.has('a')?1:0)+joy.x,mz=(keys.has('s')?1:0)-(keys.has('w')?1:0)+joy.y;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
+ let mx=(keys.has('right')?1:0)-(keys.has('left')?1:0)+joy.x,mz=(keys.has('down')?1:0)-(keys.has('up')?1:0)+joy.y;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
  const cy=Math.cos(camYawS),sy=Math.sin(camYawS);const wx=mx*cy+mz*sy,wz=-mx*sy+mz*cy;P.moveAmt=Math.min(1,ml);
- const busy=P.act&&!['fkick','dash','block'].includes(P.act.n);const sp=P.act&&P.act.n==='sp'?0:P.act&&P.act.n==='block'?2:busy?2.5:7.5;
- if(ml>.1){P.pos.x+=wx*sp*dt;P.pos.z+=wz*sp*dt;if(!(P.act&&(P.act.n==='spin'||P.act.n==='sp'))){const tf=Math.atan2(wx,wz);let d=tf-P.face;d=Math.atan2(Math.sin(d),Math.cos(d));P.face+=d*Math.min(1,dt*14)}}
+ const busy=P.act&&!['fkick','dash','block'].includes(P.act.n);const sp=P.act&&['sp','dflip','roll'].includes(P.act.n)?0:P.act&&HOLD.includes(P.act.n)?2:busy?2.5:7.5;
+ if(ml>.1){P.pos.x+=wx*sp*dt;P.pos.z+=wz*sp*dt;if(!(P.act&&['spin','sp','dflip','roll'].includes(P.act.n))){const tf=Math.atan2(wx,wz);let d=tf-P.face;d=Math.atan2(Math.sin(d),Math.cos(d));P.face+=d*Math.min(1,dt*14)}}
  const fwd=new T3.Vector3(Math.sin(P.face),0,Math.cos(P.face));
  if(P.act&&P.act.n==='dash')P.pos.addScaledVector(fwd,22*dt);
  if(P.act&&P.act.n==='fkick')P.pos.addScaledVector(fwd,10*dt*(1-P.t/ACT.fkick.d));
  if(P.act&&P.act.n==='flip')P.pos.addScaledVector(fwd,-5*dt);
+ if(P.act&&P.act.n==='dflip')P.pos.addScaledVector(fwd,8*dt);
+ if(P.act&&P.act.n==='roll')P.pos.addScaledVector(fwd,14*(1-P.t/ACT.roll.d*.5)*dt);
+ if(P.act&&P.act.n==='roll'&&P.t>=ACT.roll.d){P.act=keys.has('s')?{n:'crouch'}:null;P.t=0}
  P.dash-=dt;
+ if(P.act&&P.act.n==='atk'&&AT[P.act.k].tick)AT[P.act.k].tick(Math.min(1,P.t/ACT.atk.d),dt,fwd,P.act);
  if(P.act&&P.act.n==='sp')SP[P.act.k].tick(Math.min(1,P.t/ACT.sp.d),dt,fwd,P.act);else P.sp=Math.min(1,P.sp+dt/7);
  $('spfill').style.width=(P.sp*100)+'%';$('spbar').classList.toggle('ready',P.sp>=1);
  // trọng lực
- if(!P.ground){P.vy-=32*dt;P.pos.y+=P.vy*dt;if(P.pos.y<=0){P.pos.y=0;P.vy=0;P.ground=true;dust(P.pos);if(P.act&&P.act.n==='fkick')P.act=null}}
+ if(!P.ground){P.vy-=30*dt;P.pos.y+=P.vy*dt;if(P.pos.y<=0){P.pos.y=0;P.vy=0;P.ground=true;dust(P.pos);if(P.act&&(P.act.n==='fkick'||P.act.n==='dflip'))P.act=null}}
  // giới hạn sàn và va chạm bao cát
  const rr=Math.hypot(P.pos.x,P.pos.z);if(rr>R_ARENA-1.5){P.pos.x*=(R_ARENA-1.5)/rr;P.pos.z*=(R_ARENA-1.5)/rr}
- if(!(P.act&&P.act.n==='sp'&&P.act.k==='xich'&&!P.act.e))for(const b of BAGS){if(b.state!=='ok')continue;const d=new T3.Vector2(P.pos.x-b.g.position.x,P.pos.z-b.g.position.z);const l=d.length();if(l<2.1&&l>0){d.multiplyScalar((2.1-l)/l);P.pos.x+=d.x;P.pos.z+=d.y}}
- if(P.act){P.t+=dt;hitBags();if(P.act&&P.act.n!=='block'&&P.t>=ACT[P.act.n].d&&!(P.act.n==='fkick'&&!P.ground))P.act=null}
+ if(!(P.act&&P.act.n==='sp'&&P.act.k==='xich'&&!P.act.e))for(const b of BAGS){if(b.state!=='ok')continue;const d=new T3.Vector2(P.pos.x-b.g.position.x,P.pos.z-b.g.position.z);const l=d.length();if(l<1.7&&l>0){d.multiplyScalar((1.7-l)/l);P.pos.x+=d.x;P.pos.z+=d.y}}
+ if(P.act){P.t+=dt;hitBags();if(P.act&&!HOLD.includes(P.act.n)&&P.t>=ACT[P.act.n].d&&!((P.act.n==='fkick'||P.act.n==='dflip')&&!P.ground))P.act=null}
  P.wrap.position.copy(P.pos);P.wrap.rotation.y=P.face;applyPose(dt,time);
- P.shadow.position.set(P.pos.x,.03,P.pos.z);P.shadow.scale.setScalar(Math.max(.4,1-P.pos.y*.08));
+ P.shadow.position.set(P.pos.x,.03,P.pos.z);pointer.position.set(P.pos.x+Math.sin(P.face)*1.7,.05,P.pos.z+Math.cos(P.face)*1.7);pointer.rotation.y=P.face+Math.PI;pointer.scale.setScalar(.8);pointer.material.color.set(CH[P.ci].col);P.shadow.scale.setScalar(Math.max(.4,1-P.pos.y*.08));
  // bao cát
  for(const b of BAGS){
   if(b.state==='ok'){b.tv.x+=(-b.tilt.x*60-b.tv.x*4)*dt;b.tv.y+=(-b.tilt.y*60-b.tv.y*4)*dt;b.tilt.x+=b.tv.x*dt;b.tilt.y+=b.tv.y*dt;
    b.piv.rotation.z=-b.tilt.x*.5;b.piv.rotation.x=b.tilt.y*.5;
    if(b.lv>0||b.lift>0){b.lv-=30*dt;b.lift=Math.max(0,b.lift+b.lv*dt);if(b.lift===0)b.lv=0}b.piv.position.y=b.lift;b.piv.rotation.y+=b.lift>0?dt*6:0}
   else if(b.state==='fly'){b.timer+=dt;b.vel.y-=25*dt;b.g.position.addScaledVector(b.vel,dt);b.g.rotation.z+=b.spin*dt;b.g.rotation.x+=b.spin*.6*dt;if(b.timer>1.6){b.state='wait';b.g.visible=false;b.timer=0}}
-  else if(b.state==='wait'){b.timer+=dt;if(b.timer>.8){const a=Math.random()*Math.PI*2,r=4+Math.random()*7;b.g.position.set(Math.sin(a)*r,0,Math.cos(a)*r);if(b.g.position.distanceTo(P.pos)<4)b.g.position.set(-b.g.position.x,0,-b.g.position.z);
-   b.g.rotation.set(0,0,0);b.g.visible=true;b.state='ok';b.hp=6;b.tilt.set(0,0);b.tv.set(0,0);b.g.scale.setScalar(.01);b.grow=0}}
+  else if(b.state==='wait'){b.timer+=dt;if(b.timer>(b.enemy?3:.8)){const a=Math.random()*Math.PI*2,r=4+Math.random()*7;b.g.position.set(Math.sin(a)*r,0,Math.cos(a)*r);if(b.g.position.distanceTo(P.pos)<4)b.g.position.set(-b.g.position.x,0,-b.g.position.z);
+   b.g.rotation.set(0,0,0);b.g.visible=true;b.state='ok';b.hp=b.hpMax||6;b.tilt.set(0,0);b.tv.set(0,0);b.g.scale.setScalar(.01);b.grow=0;if(b.enemy&&!foeOn){b.state='off';b.g.visible=false}}}
   if(b.state==='ok'&&b.g.scale.x<1){b.g.scale.setScalar(Math.min(1,b.g.scale.x+dt*4))}
   b.shadow.visible=b.g.visible&&b.state==='ok';b.shadow.position.set(b.g.position.x,.03,b.g.position.z)}
+ foeTick(dt,time);
  // hiệu ứng
  for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;const k=f.t/f.life;
   if(f.t<0){f.m.visible=false;continue}f.m.visible=true;
@@ -425,21 +578,23 @@ const tick=()=>{const dt=Math.min(.05,clock.getDelta());time+=dt;
   else{f.v.y-=12*dt;f.m.position.addScaledVector(f.v,dt);f.m.rotation.x+=dt*6;f.m.scale.setScalar(1-k)}
   if(k>=1){scene.remove(f.m);FX.splice(i,1)}}
  for(let i=PJ.length-1;i>=0;i--){const p=PJ[i];p.t+=dt;p.m.position.addScaledVector(p.v,dt);if(p.upd)p.upd(p,dt);const dir=p.v.clone().setY(0).normalize();
-  for(const b of BAGS){if(b.state!=='ok'||p.hit.has(b))continue;if(Math.hypot(b.g.position.x-p.m.position.x,b.g.position.z-p.m.position.z)<p.r){p.hit.add(b);hurt(b,dir,p.pow,{launch:p.launch,special:1,col:p.col,at:new T3.Vector3(b.g.position.x-dir.x*.8,p.m.position.y,b.g.position.z-dir.z*.8)})}}
+  for(const b of BAGS){if(b.state!=='ok'||p.hit.has(b))continue;if(Math.hypot(b.g.position.x-p.m.position.x,b.g.position.z-p.m.position.z)<p.r){p.hit.add(b);if(p.stop){p.t=p.life+1;p.m.visible=false}hurt(b,dir,p.pow,{launch:p.launch,special:p.special,col:p.col,at:new T3.Vector3(b.g.position.x-dir.x*.8,p.m.position.y,b.g.position.z-dir.z*.8)})}}
   if(p.t>p.life||Math.hypot(p.m.position.x,p.m.position.z)>R_ARENA+8){scene.remove(p.m);PJ.splice(i,1)}}
  comboT-=dt;if(comboT<=0&&combo){combo=0;$('combo').innerHTML=''}
  // máy quay
  {const cine=P.act&&P.act.n==='sp';const tgt=cine?P.face+Math.PI-1.15:camYaw;const d=Math.atan2(Math.sin(tgt-camYawS),Math.cos(tgt-camYawS));camYawS+=d*Math.min(1,dt*(cine?4:6));if(!cine&&Math.abs(d)<.001)camYawS=camYaw}
- const cpos=new T3.Vector3(P.pos.x+Math.sin(camYawS)*23,P.pos.y*.4+14,P.pos.z+Math.cos(camYawS)*23);
+ const cpos=new T3.Vector3(P.pos.x+Math.sin(camYawS)*21,P.pos.y*.75+17,P.pos.z+Math.cos(camYawS)*21);
  camera.position.lerp(cpos,Math.min(1,dt*5));if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.6)}
- camera.lookAt(P.pos.x,P.pos.y*.4+1.6,P.pos.z);
+ camera.lookAt(P.pos.x-Math.sin(camYawS)*6,P.pos.y*.75+1.6,P.pos.z-Math.cos(camYawS)*6);
  renderer.render(scene,camera);requestAnimationFrame(tick)};
 // chọn nhân vật
-$('who').insertAdjacentHTML('beforeend',CH.map((c,i)=>`<button data-c="${i}" style="--c:${c.col}">${c.name}</button>`).join(''));
+$('who').insertAdjacentHTML('beforeend',CH.map((c,i)=>`<button data-c="${i}" style="--c:${c.col}">${c.name} <small style="font-weight:500;opacity:.8">· ${(ROLE[c.role]||ROLE['can-chien']).name}</small></button>`).join(''));
 const pick=i=>{buildPlayer(i);for(const b of document.querySelectorAll('[data-c]'))b.classList.toggle('on',+b.dataset.c===i);try{localStorage.setItem('vd3d-char',i)}catch(e){}};
 for(const b of document.querySelectorAll('[data-c]'))b.addEventListener('click',()=>{pick(+b.dataset.c);begin()});
 let first=0;try{first=+(localStorage.getItem('vd3d-char')||0)}catch(e){}pick(first>=0&&first<4?first:0);
-camera.position.set(0,16,27);requestAnimationFrame(tick);
+camera.position.set(0,16,27);
+$('again').addEventListener('click',e=>{e.stopPropagation();restart();game.focus()});
+$('foe').addEventListener('click',()=>{foeOn=!foeOn;const b=$('foe');b.classList.toggle('on',foeOn);b.setAttribute('aria-pressed',foeOn);b.textContent='Mộc Nhân: '+(foeOn?'Bật':'Tắt');FOE.state=foeOn?'ok':'off';FOE.g.visible=foeOn;FOE.hp=FOE.hpMax;if(!foeOn){clearTel();warn('');HZ.forEach(h=>scene.remove(h.m));HZ.length=0}game.focus()});requestAnimationFrame(tick);
 }
 }
 </script>

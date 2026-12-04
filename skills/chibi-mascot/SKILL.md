@@ -109,5 +109,11 @@ Hiệu ứng chung: tia va chạm vàng tại điểm trúng, vạch tốc độ
 
 ## Bản 3D và game (`assets/3d/`)
 - `nhan-vat-3d.html`: xem 4 nhân vật dạng 3D (Three.js r128), xoay nhiều góc, ảnh quay vòng 5 góc. Hình 2D được đùn khối (`ExtrudeGeometry`), viền đen bằng vỏ lật mặt (`BackSide`), vật liệu `MeshLambertMaterial` `flatShading`. Mặt quay về `+z`, sàn ở y=0.
-- `vo-duong-3d.html`: mini game **Võ đường 3D**. WASD/mũi tên di chuyển, Space nhảy, J đấm, K đá (đang nhảy thành đá bay), U đấm móc, I đá xoay, O lộn ngược, L giữ để đỡ, Shift lướt, Q/E xoay máy quay, **H chiêu đặc biệt** khi thanh năng lượng đầy. Có cần điều khiển và nút cảm ứng trên điện thoại, 3 bao cát, điểm và combo.
+- `vo-duong-3d.html`: mini game **Võ đường 3D** (nhân vật thu nhỏ còn 70% bằng hằng số `PS`, giữ nguyên kiểu dáng).
+  - Phím: mũi tên di chuyển; Space đánh thường bằng vũ khí; W nhảy (mũi tên + W: lộn nhào cao theo hướng); S giữ để hạ người (mũi tên + S: cúi lộn lăn sát đất); F chiêu đặc biệt (khi thanh năng lượng đầy); K đá (trên không thành đá bay); U đấm móc; I đá xoay; O lộn ngược; L giữ để đỡ; Shift lướt; Q/E xoay máy quay; R chơi lại khi gục. Phím trống: A, D, J, H (dự kiến dùng cho tổ hợp phím ra chiêu).
+  - Điều hướng đòn: giữ mũi tên khi ra đòn thì quay ngay về hướng đó; không giữ thì tự ngắm bao cát hoặc đối thủ gần nhất phía trước.
+  - Đánh thường theo vũ khí: Xích Ảnh chém kiếm (chém qua lại), Thanh Lam vung quạt bắn luồng gió nhỏ, Hồng Liên bắn tên (dừng ở mục tiêu đầu tiên), Hắc Thạch nện búa tạo vòng chấn động nhỏ.
+  - Vai trò (`role` trong CH, bảng `ROLE`): `xa-thu` (Thanh Lam, Hồng Liên) tầm đánh thường 16 B; `can-chien` (Xích Ảnh, Hắc Thạch) 7 B. Nhân vật mới chỉ cần ghi role.
+  - Đối thủ **Mộc Nhân** (hình nộm gỗ, 30 máu, bật/tắt được): đòn **tầm cao** là vòng quét đỏ ngang đầu, né bằng cúi (S) hoặc cúi lộn; đòn **tầm trung** là cầu vàng bay ngang thân, né bằng nhảy (W) hoặc né trái/phải. Báo hiệu ~0,9 giây trước mỗi đòn. Người chơi 100 máu; né được thì "Né!" +5 điểm; hạ Mộc Nhân +100 điểm.
+  - Nhảy: thường ~4 B, từ tư thế hạ người ~6 B, lộn nhào ~4,8 B (trọng lực 30).
 - Chiêu đặc biệt trong game: Xích Ảnh Trảm (lướt để lại bóng đỏ, tia chớp lần lượt, tra kiếm "cạch"), Phong Vũ Phiến (nhảy xoay, ba luồng gió trăng khuyết kèm cánh hoa), Xuyên Tâm Tiễn (đứng nghiêng kéo cung, mũi tên xuyên thấu), Địa Chấn Chuỳ (nhảy cao nện búa, ba vòng sóng vàng, đá văng). Khi tung chiêu, máy quay lướt sang góc chéo.
