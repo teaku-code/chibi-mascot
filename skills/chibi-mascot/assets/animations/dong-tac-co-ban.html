@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Động tác cơ bản</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vui, rõ ràng, như bảng tập luyện trong game đối kháng
+   IDEA: phòng tập chung: chọn một động tác, cả bốn nhân vật cùng tập trên bao cát
+   PICTURE: lưới 2x2 sân khấu, mỗi ô một nhân vật và một bao cát, chạy đồng bộ
+   COLOUR and TYPE: nền kem, mỗi ô viền màu nhân vật; Baloo 2
+   LAYOUT: tiêu đề, hàng nút động tác, lưới sân khấu, điều khiển chung */
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ef,#151214);--card:light-dark(#fff,#211c1f);--ink:light-dark(#17151a,#f2eff5);--mut:light-dark(#62585a,#b9adb0);--line:light-dark(#eadfd4,#352d31);--red:#d0142f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1140px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+p{margin:.3em 0;color:var(--mut);max-width:70ch}
+.moves{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+button{font:700 16px "Baloo 2",sans-serif;min-height:44px;padding:6px 18px;border-radius:12px;border:3px solid #111;background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--red);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #f5b915;outline-offset:2px}
+#desc{min-height:3.1em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.cell{background:var(--card);border:3px solid var(--c);border-radius:20px;overflow:hidden}
+.cell svg{display:block;width:100%;height:auto}
+.cell b{display:block;padding:6px 14px 8px;font-size:17px;border-top:1px solid var(--line)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+input[type=range]{flex:1 1 220px;accent-color:var(--red);min-height:44px}
+label{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px}
+label input{width:22px;height:22px;accent-color:var(--red)}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+ <h1>Động tác cơ bản chung của cả đội</h1>
+ <p>Chọn một động tác: Xích Ảnh, Thanh Lam, Hồng Liên và Hắc Thạch sẽ cùng thực hiện, đồng bộ từng nhịp, mỗi người đánh vào một bao cát. Đây là các đòn tay không, không dùng vũ khí; vẫn đúng phong cách: không cánh tay, không đùi, chỉ bàn tay và bàn chân di chuyển.</p>
+ <div class="moves" id="moves"></div>
+ <p id="desc"></p>
+ <div class="ctl">
+  <button id="play" class="on">Dừng</button>
+  <button class="on" data-s="1">1x</button><button data-s="0.4">0,4x</button><button data-s="0.15">Chậm 0,15x</button>
+  <label><input type="checkbox" id="auto"> Tự chuyển động tác</label>
+  <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tua động tác">
+ </div>
+ <div class="grid" id="grid"></div>
+</div></section>
+<script>
+{
+const K='stroke="#111" stroke-width="5" stroke-linejoin="miter"';
+const P=(p,f,x='')=>`<polygon points="${p}" fill="${f}" ${K} ${x}/>`;
+const S=(p,f,o=1)=>`<polygon points="${p}" fill="${f}" opacity="${o}"/>`;
+const M=p=>p.split(' ').map(q=>{const[x,y]=q.split(',');return(-x)+','+y}).join(' ');
+const F='font-family="Baloo 2,sans-serif" font-weight="800" fill="#111"';
+const SKIN='#f3cfa3';
+
+const C=[
+{k:'xich',name:'Xích Ảnh',role:'Nam · kiếm sĩ áo choàng đỏ',col:'#d0142f',
+ desc:'Tóc trắng dựng nhọn, cổ áo choàng đỏ kéo cao che kín nửa dưới khuôn mặt, ghim vàng hình thoi, vạt khăn bay về một bên. Găng tay và giày màu than chì. Vũ khí là thanh kiếm. Không thấy miệng nên cảm xúc thể hiện bằng đạo cụ.',
+ hair:'#f7f8fb',hs:'#c3c7d4',shoe:'#2a2a33',sole:'#c3c7d4',hand:'#2a2a33',blush:0,noMouth:1,
+ back:h=>P('-56,-58 -70,-94 -46,-92 -44,-122 -20,-104 0,-132 18,-106 42,-122 44,-92 70,-94 56,-58','#eceef4')+S('18,-106 42,-122 44,-92 70,-94 56,-58 40,-80',h.hs),
+ front:h=>P('-55,-66 -57,-98 -30,-108 0,-112 30,-108 57,-98 55,-66 46,-84 36,-72 24,-88 12,-74 0,-90 -12,-74 -24,-88 -36,-72 -46,-84',h.hair)
+   +S('30,-108 57,-98 55,-66 46,-84 36,-72 24,-88 34,-98',h.hs)+S('-44,-96 -20,-104 -8,-104 -36,-92','#fff')
+   +P('-57,-38 -24,-40 0,-35 24,-40 57,-38 58,-24 44,-14 -44,-14 -58,-24','#d0142f')+S('24,-40 57,-38 58,-24 44,-14 22,-14 30,-28','#000',.2)
+   +'<path d="M-40,-26 L-14,-29 M-24,-19 L4,-21 M12,-31 L30,-33" stroke="#8e0b20" stroke-width="4" stroke-linecap="round"/>'
+   +P('42,-34 49,-27 42,-20 35,-27','#f5b915','stroke-width="3.5"'),
+ behind:P('40,-24 124,-54 108,-30 136,-22 50,4','#a80f28')+P('-30,-18 30,-18 56,30 30,24 0,34 -30,24 -56,30','#8e0b20'),
+ bodyCustom:P('-32,-22 32,-22 44,20 -44,20','#d0142f')+P('-10,-22 10,-22 12,20 -12,20','#2a2a33','stroke-width="4"')+S('16,-22 32,-22 44,20 26,20','#000',.2)+'<rect x="-12" y="4" width="24" height="7" fill="#c3c7d4" stroke="#111" stroke-width="3"/>',
+ weapon:`${P('-5,-12 5,-12 5,-104 0,-116 -5,-104','#eef1f7','stroke-width="4"')}${S('0,-12 5,-12 5,-104 0,-116','#c3c7d4')}${P('-16,-16 16,-16 12,-8 -12,-8','#f5b915','stroke-width="4"')}<rect x="-5" y="-8" width="10" height="26" fill="#8e0b20" stroke="#111" stroke-width="4"/>`,
+ wpn:'Rút kiếm',sw:[['Áo choàng','#d0142f'],['Đỏ thẫm','#8e0b20'],['Tóc trắng','#f7f8fb'],['Bóng tóc, bạc','#c3c7d4'],['Than chì','#2a2a33'],['Ghim vàng','#f5b915']]},
+{k:'lam',name:'Thanh Lam',role:'Nữ · vũ công quạt',col:'#18a39a',
+ desc:'Tóc xanh than buộc hai bím góc cạnh, kẹp hoa hồng. Áo xanh ngọc xoè như váy, cổ áo trắng, đai hồng. Vũ khí là chiếc quạt giấy.',
+ hair:'#24407f',hs:'#172c5c',top:'#18a39a',ts:'#0f7f78',mid:'#fff',belt:'#ff6f91',shoe:'#1d2b4f',sole:'#ff6f91',hand:SKIN,blush:1,
+ back:h=>P('-58,-90 -40,-108 0,-114 40,-108 58,-90 62,-30 50,-12 40,-24 -40,-24 -50,-12 -62,-30',h.hair)
+   +P('-56,-92 -82,-102 -92,-74 -86,-44 -76,-54 -70,-38 -60,-64',h.hair)+P(M('-56,-92 -82,-102 -92,-74 -86,-44 -76,-54 -70,-38 -60,-64'),h.hair)
+   +S(M('-56,-92 -82,-102 -92,-74 -86,-44 -76,-54 -70,-38 -60,-64'),h.hs,.6),
+ front:h=>P('-56,-64 -58,-98 -30,-110 0,-114 30,-110 58,-98 56,-64 48,-82 30,-72 16,-92 -10,-74 -26,-92 -40,-72 -48,-84',h.hair)
+   +S('30,-110 58,-98 56,-64 48,-82 30,-72 40,-96',h.hs,.8)+S('-44,-98 -20,-106 -8,-106 -36,-94','#fff',.3)
+   +P('-64,-98 -54,-98 -54,-86 -64,-86','#ff6f91')+P('54,-98 64,-98 64,-86 54,-86','#ff6f91')
+   +`<g transform="translate(36,-104)">${P('0,-12 6,-4 0,0 -6,-4','#ff9ab5')}${P('12,0 4,6 0,0 4,-6','#ff9ab5')}${P('0,12 -6,4 0,0 6,4','#ff9ab5')}${P('-12,0 -4,-6 0,0 -4,6','#ff9ab5')}<circle r="3.5" fill="#f5b915" stroke="#111" stroke-width="2"/></g>`,
+ torso:'-28,-22 28,-22 50,20 -50,20',
+ weapon:`<g transform="rotate(8)">${P('0,0 -44,-52 -24,-68 0,-74 24,-68 44,-52','#ff9ab5')}${S('0,0 24,-68 44,-52','#e5707b',.6)}<path d="M0,0 L-24,-68 M0,0 L0,-74 M0,0 L24,-68" stroke="#111" stroke-width="3"/>${P('-44,-52 -24,-68 0,-74 24,-68 44,-52 34,-46 0,-60 -34,-46','#fff')}</g>`,
+ wpn:'Mở quạt',sw:[['Tóc','#24407f'],['Áo','#18a39a'],['Đai, kẹp','#ff6f91'],['Hoa','#ff9ab5'],['Giày','#1d2b4f']]},
+{k:'lien',name:'Hồng Liên',role:'Nữ · cung thủ kiểu Nhật',col:'#c8102e',
+ desc:'Tóc hồng ngắn ngang vai, búi nhỏ trên đỉnh đầu buộc dây đỏ, vuốt ngược ra sau và để lại một chỏm tóc mái rủ xuống trán. Mặc đồ cung thủ kiểu Nhật: áo trắng cổ chéo, tấm che ngực đen, quần váy xếp ly màu chàm, tất trắng đi dép gỗ. Vũ khí là cây cung dài tay cầm lệch dưới.',
+ hair:'#ff7aa8',hs:'#e0558a',top:'#f7f7f2',ts:'#d9d9d0',mid:'#f7f7f2',belt:null,shoe:'#f7f7f2',sole:'#8a5230',hand:SKIN,blush:1,
+ back:h=>P('-20,-108 -14,-130 14,-130 20,-108',h.hair)+S('6,-130 14,-130 20,-108 10,-110',h.hs,.8)
+   +P('-22,-120 22,-120 20,-113 -20,-113','#d0142f','stroke-width="4"')
+   +P('-60,-88 -40,-108 0,-114 40,-108 60,-88 62,-40 48,-34 -48,-34 -62,-40',h.hair)+S('40,-108 60,-88 62,-40 48,-34 44,-70',h.hs,.8),
+ front:h=>P('-56,-70 -58,-98 -30,-110 0,-114 30,-110 58,-98 56,-70 48,-88 22,-98 0,-96 -22,-98 -48,-88',h.hair)
+   +S('30,-110 58,-98 56,-70 48,-88 34,-100',h.hs,.8)+S('-44,-100 -20,-108 -8,-108 -36,-96','#fff',.35)
+   +P('-4,-104 6,-100 0,-84 -8,-62 -14,-66 -12,-84',h.hair,'stroke-width="4"'),
+ torso:'-30,-22 30,-22 34,4 -34,4',
+ bodyCustom:P('-30,-22 30,-22 34,4 -34,4','#f7f7f2')+S('14,-22 30,-22 34,4 20,4','#d9d9d0',.9)
+   +P('-12,-22 2,-22 16,4 6,4','#f7f7f2','stroke-width="3.5"')+'<path d="M12,-22 L-2,-6" stroke="#111" stroke-width="3.5"/>'
+   +P('-30,-20 -10,-14 -12,2 -32,-2','#1c1c24','stroke-width="3.5"')
+   +P('-36,0 36,0 50,20 -50,20','#23284a')+S('16,0 36,0 50,20 26,20','#000',.25)
+   +'<path d="M-18,4 L-24,20 M0,4 L0,20 M18,4 L24,20" stroke="#11142a" stroke-width="3"/>'
+   +P('-36,-2 36,-2 36,4 -36,4','#23284a','stroke-width="3.5"'),
+ weapon:`<path d="M2,-118 L16,-86 L20,-24 L14,18 L2,40" fill="none" stroke="#111" stroke-width="13" stroke-linejoin="miter"/><path d="M2,-118 L16,-86 L20,-24 L14,18 L2,40" fill="none" stroke="#8a3a1f" stroke-width="6" stroke-linejoin="miter"/><line x1="2" y1="-118" x2="2" y2="40" stroke="#111" stroke-width="2.5"/>${P('12,-8 22,-8 21,8 11,8','#f7f7f2','stroke-width="3"')}`,
+ wpn:'Giương cung',sw:[['Tóc','#ff7aa8'],['Áo trắng','#f7f7f2'],['Quần váy chàm','#23284a'],['Dây buộc tóc','#d0142f'],['Cung sơn','#8a3a1f'],['Dép gỗ','#8a5230']]},
+{k:'thach',name:'Hắc Thạch',role:'Nam · thợ rèn búa',col:'#2f9e5b',
+ desc:'Tóc đen dựng tua tủa, đeo tai nghe xanh lá, má dán băng cá nhân. Áo khoác xanh lá có mũ trùm phía sau, giày trắng. Vũ khí là chiếc búa đá.',
+ hair:'#26262e',hs:'#44444f',top:'#2f9e5b',ts:'#1f7442',mid:'#26262e',belt:null,shoe:'#f2f2f2',sole:'#2f9e5b',hand:SKIN,blush:0,
+ back:h=>P('-58,-58 -72,-100 -48,-96 -40,-128 -16,-108 4,-136 20,-108 46,-126 46,-96 72,-98 58,-58',h.hair)+S('20,-108 46,-126 46,-96 72,-98 58,-58 40,-80',h.hs,.8),
+ front:h=>P('-55,-66 -57,-98 -30,-108 0,-112 30,-108 57,-98 55,-66 42,-82 28,-70 14,-90 -2,-74 -18,-92 -32,-72 -44,-86',h.hair)
+   +S('30,-108 57,-98 55,-66 42,-82 28,-70 38,-96',h.hs,.8)
+   +'<path d="M-60,-66 L-58,-108 L0,-124 L58,-108 L60,-66" fill="none" stroke="#111" stroke-width="12" stroke-linejoin="miter"/><path d="M-60,-66 L-58,-108 L0,-124 L58,-108 L60,-66" fill="none" stroke="#3b3b45" stroke-width="5" stroke-linejoin="miter"/>'
+   +P('-72,-78 -54,-78 -54,-46 -72,-46','#2f9e5b')+P('54,-78 72,-78 72,-46 54,-46','#2f9e5b')+S('62,-78 72,-78 72,-46 62,-46','#000',.2)
+   +`<g transform="translate(36,-30) rotate(-20)">${P('-10,-5 10,-5 10,5 -10,5','#f0c49a','stroke-width="3"')}<path d="M-3,-2 L3,-2 M-3,2 L3,2" stroke="#b98a5f" stroke-width="2"/></g>`,
+ torso:'-32,-22 32,-22 40,20 -40,20',
+ behind:'<polygon points="-40,-30 40,-30 46,-6 0,4 -46,-6" fill="#1f7442" '+K+'/>',
+ weapon:`${P('-5,-36 5,-36 5,30 -5,30','#8a5230')}${P('-32,-70 32,-70 36,-62 36,-40 32,-34 -32,-34 -36,-40 -36,-62','#8c94a6')}${S('14,-70 32,-70 36,-62 36,-40 32,-34 14,-34','#000',.2)}${S('-30,-66 -10,-66 -16,-58 -30,-58','#fff',.35)}`,
+ wpn:'Vác búa',sw:[['Tóc','#26262e'],['Áo khoác','#2f9e5b'],['Mũ trùm','#1f7442'],['Búa','#8c94a6'],['Giày','#f2f2f2']]}
+];
+
+const face=P('-38,-96 38,-96 52,-80 54,-48 40,-24 0,-18 -40,-24 -54,-48 -52,-80',SKIN,'stroke-width="6"')+S('38,-96 52,-80 54,-48 40,-24 30,-60','#d9a77a',.7);
+const lens='M-8,-45 C-9,-56 -14,-67 -26,-69 C-36,-70 -42,-62 -41,-54 C-40,-46 -33,-42 -24,-42 C-17,-42 -8,-41 -8,-45Z';
+const eyes=`<path d="${lens}" fill="#fff" stroke="#111" stroke-width="5" stroke-linejoin="round"/><path d="${lens}" transform="scale(-1,1)" fill="#fff" stroke="#111" stroke-width="5" stroke-linejoin="round"/>`;
+const blush=S('-44,-38 -32,-38 -34,-32 -46,-32','#ff7a8f',.55)+S('44,-38 32,-38 34,-32 46,-32','#ff7a8f',.55);
+const mouths={
+ grin:'<path d="M-9,-33 L-3,-28 L3,-28 L9,-33" fill="none" stroke="#111" stroke-width="4" stroke-linejoin="miter"/>',
+ open:'<polygon points="-10,-35 10,-35 5,-26 -5,-26" fill="#8c1d22" stroke="#111" stroke-width="3.5" stroke-linejoin="miter"/>',
+ o:'<polygon points="0,-36 5,-31 0,-26 -5,-31" fill="#8c1d22" stroke="#111" stroke-width="3"/>',
+ flat:'<path d="M-6,-30 L6,-30" stroke="#111" stroke-width="4"/>'};
+
+
+const f1=v=>(+v).toFixed(1);
+const foot=c=>`${P('-30,14 -4,14 -2,40 -60,40 -64,30 -50,20',c.shoe)}${S('-48,24 -36,20 -30,22 -44,28','#fff',.25)}${P('-63,33 -2,33 -2,40 -60,40',c.sole)}`;
+const torsoOf=c=>c.bodyCustom||(P(c.torso,c.top)+S('14,-22 '+c.torso.split(' ')[1]+' '+c.torso.split(' ')[2]+' 22,20',c.ts,.9)+P('-12,-22 12,-22 0,-6',c.mid,'stroke-width="4"')+(c.belt?P('-36,4 36,4 37,11 -37,11',c.belt,'stroke-width="4"'):'<path d="M0,-6 L0,20" stroke="#111" stroke-width="3"/>'));
+const headOf=c=>`${c.back(c)}${face}${eyes}${c.blush?blush:''}${c.front(c)}`;
+const handOf=c=>`${P('-9,-16 9,-16 16,-9 16,9 9,16 -9,16 -16,9 -16,-9',c.hand)}${S('9,-16 16,-9 16,9 9,16 6,0','#000',.12)}`;
+const TEAM=['xich','lam','lien','thach'].map(k=>{const c=C.find(o=>o.k===k);return {...c,_foot:foot(c),_torso:torsoOf(c),_head:headOf(c),_hand:handOf(c)}});
+const MO=['grin','open','o','flat'];
+
+const IDLE={x:-60,y:0,r:0,sx:1,sy:1,ax:-52,ay:8,bx:52,by:8,hs:1,lx:0,ly:0,lr:0,rx:0,ry:0,rr:0,fs:1,m:0};
+const R=(t,o={})=>({...IDLE,...o,t});
+const CROUCH={y:8,sx:1.12,sy:.86,r:6,ax:-58,ay:14,bx:46,by:16,m:3};
+const MOVES=[
+ {id:'dam',name:'Đấm thẳng',dur:1400,hit:.30,hp:[128,-44],desc:'Kéo tay ra sau lấy đà, nghiêng người về trước và tung bàn tay phải thẳng vào bao cát. Bàn tay to lên khi ra đòn, có bóng mờ theo sau.',
+  kf:[R(0),R(.15,{x:-70,r:-6,ax:-40,ay:-10,bx:20,by:-4,m:3}),R(.30,{x:-30,r:8,sx:1.05,sy:.97,ax:-62,ay:0,bx:150,by:-40,hs:1.4,m:1}),R(.45,{x:-30,r:8,sx:1.05,sy:.97,ax:-62,ay:0,bx:150,by:-40,hs:1.4,m:1}),R(.70,{x:-55,ax:-48,ay:-6,bx:60,by:-6}),R(1)]},
+ {id:'moc',name:'Đấm móc lên',dur:1800,hit:.34,hp:[132,-172],desc:'Hạ thấp người, rồi bật lên theo cú đấm móc từ dưới lên trên, đánh vào phần đầu bao cát. Tiếp đất nén người.',
+  kf:[R(0),R(.18,{...CROUCH,bx:40,by:30}),R(.34,{x:-20,y:-70,r:-10,sx:.92,sy:1.1,ax:-62,ay:-6,bx:136,by:-112,hs:1.4,ly:-10,ry:-14,m:1}),R(.48,{x:-14,y:-90,r:-6,ax:-60,ay:-16,bx:120,by:-130,hs:1.3,ly:-14,ry:-18,m:1}),R(.66,{x:-30,y:6,sx:1.12,sy:.88,ax:-56,ay:12,bx:56,by:12}),R(.82,{x:-55}),R(1)]},
+ {id:'dabay',name:'Đá bay',dur:2200,hit:.46,hp:[120,-104],desc:'Nhún lấy đà, bật nhảy về trước, ngả người ra sau và phóng bàn chân phải thẳng vào bao cát. Tiếp đất rồi nhảy lùi về.',
+  kf:[R(0),R(.14,CROUCH),R(.30,{x:-70,y:-110,r:-8,sx:.92,sy:1.1,ax:-76,ay:-40,bx:66,by:-46,ly:-14,lr:10,ry:-14,rr:-10,m:1}),R(.46,{x:-42,y:-90,r:-22,ax:-90,ay:-60,bx:20,by:-10,lx:-6,ly:-20,lr:10,rx:96,ry:10,rr:-60,fs:1.35,m:1}),R(.56,{x:-42,y:-86,r:-22,ax:-90,ay:-60,bx:20,by:-10,lx:-6,ly:-20,lr:10,rx:96,ry:10,rr:-60,fs:1.35,m:1}),R(.72,{x:-30,y:6,sx:1.14,sy:.84}),R(.86,{x:-40,y:-30}),R(1)]},
+ {id:'daxoay',name:'Đá xoay',dur:2000,hit:.50,hp:[120,-18],desc:'Bật lên xoay trọn một vòng trên không, bàn chân phải duỗi ra quét vòng tròn và đập vào bao cát ở cuối vòng xoay.',
+  kf:[R(0),R(.14,CROUCH),R(.26,{x:-40,y:-50,r:-90,rx:30,ry:-6,rr:-30,fs:1.1,m:1}),R(.40,{x:-36,y:-60,r:-270,ax:-40,ay:-20,bx:40,by:-20,rx:90,rr:-70,fs:1.35,m:1}),R(.50,{x:-22,y:-40,r:-360,ax:-50,ay:-10,bx:40,by:-14,rx:96,ry:-6,rr:-70,fs:1.35,m:1}),R(.60,{x:-22,y:-30,r:-360,ax:-50,ay:-10,bx:40,by:-14,rx:60,ry:-4,rr:-40,fs:1.15,m:1}),R(.76,{x:-20,y:6,r:-360,sx:1.12,sy:.88}),R(1,{r:-360})]},
+ {id:'lon',name:'Lộn ngược',dur:1800,hit:null,desc:'Nhún sâu rồi bật lộn ra sau một vòng trên không, co hai bàn chân lại, tiếp đất vững và bước lên vị trí cũ.',
+  kf:[R(0),R(.16,CROUCH),R(.30,{x:-70,y:-90,r:-120,sx:.92,sy:1.08,ax:-60,ay:-30,bx:60,by:-30,ly:-16,ry:-16,m:1}),R(.46,{x:-100,y:-140,r:-260,ax:-40,ay:-10,bx:40,by:-10,ly:-24,ry:-24,lr:20,rr:-20,m:1}),R(.60,{x:-110,y:-60,r:-360,ly:-6,ry:-6,m:1}),R(.70,{x:-110,y:6,r:-360,sx:1.12,sy:.88}),R(.86,{x:-80,y:-20,r:-360}),R(1,{r:-360})]},
+ {id:'do',name:'Đỡ đòn',dur:1600,hit:.34,hp:[0,-70],block:1,desc:'Thủ thế, đưa hai bàn tay chéo lên trước mặt để đỡ, bị đẩy lùi một chút, tia đỡ đòn loé lên, rồi trở lại tư thế.',
+  kf:[R(0),R(.20,{x:-60,y:4,sx:1.06,sy:.94,ax:22,ay:-34,bx:46,by:-58,m:3}),R(.34,{x:-60,y:4,sx:1.06,sy:.94,ax:22,ay:-34,bx:46,by:-58,m:3}),R(.44,{x:-84,y:4,r:-6,sx:1.08,sy:.92,ax:16,ay:-30,bx:40,by:-54,m:2}),R(.66,{x:-84,ax:22,ay:-34,bx:46,by:-58,m:3}),R(.86,{x:-66}),R(1)]}];
+
+const ease=u=>u<.5?2*u*u:1-(-2*u+2)**2/2;
+const at=(kf,t)=>{t=((t%1)+1)%1;let i=0;while(i<kf.length-2&&t>kf[i+1].t)i++;const a=kf[i],b=kf[i+1],u=ease(Math.min(1,Math.max(0,(t-a.t)/(b.t-a.t))));const o={};for(const k in a)o[k]=k==='m'?(u<.5?a.m:b.m):a[k]+(b[k]-a[k])*u;return o};
+const ft=(f,cx,dx,dy,r,sc=1)=>`<g transform="translate(${f1(cx+dx)},${f1(28+dy)}) rotate(${f1(r)}) scale(${(+sc).toFixed(3)}) translate(${-cx},-28)">${f}</g>`;
+const charSvg=(c,s,ghost)=>{const kick=s.fs>1.02||s.ry<-4;
+ const fR=`<g transform="scale(-1,1)">${c._foot}</g>`;
+ const hb=s.hs>1.05?[1,2].map(k=>`<g transform="translate(${f1(s.bx-(s.bx>60?k*26:0))},${f1(s.by+(s.by<-60?k*22:0))}) scale(${f1(1+(s.hs-1)*.5)})" opacity="${f1(.35/k)}">${c._hand}</g>`).join(''):'';
+ return `<g transform="translate(${f1(s.x)},${f1(s.y)}) translate(0,40) scale(${s.sx.toFixed(3)},${s.sy.toFixed(3)}) translate(0,-40) translate(0,-50) rotate(${f1(s.r)}) translate(0,50)">
+  ${c.behind||''}${ft(c._foot,-32,s.lx,s.ly,s.lr)}${kick?'':ft(fR,32,s.rx,s.ry,s.rr,s.fs)}${c._torso}
+  <g transform="translate(0,-20) scale(1.5) translate(0,20)">${c._head}${c.noMouth?'':mouths[MO[s.m]]}</g>
+  ${kick?ft(fR,32,s.rx,s.ry,s.rr,s.fs):''}
+  <g transform="translate(${f1(s.ax)},${f1(s.ay)})">${c._hand}</g>${hb}<g transform="translate(${f1(s.bx)},${f1(s.by)}) scale(${s.hs.toFixed(3)})">${c._hand}</g></g>`};
+const bag=(mv,T)=>{let w=0;if(mv.hit!=null&&!mv.block&&T>mv.hit){const u=T-mv.hit;w=Math.sin(u*34)*Math.max(0,1-u/.4)*12}
+ return `<g transform="translate(160,40) rotate(${f1(w)}) translate(-160,-40)" opacity="${mv.block?0:1}">${P('130,-204 190,-204 196,-184 196,20 190,32 130,32 124,20 124,-184','#c94a3a')}${S('170,-204 190,-204 196,-184 196,20 190,32 170,32','#000',.18)}${S('132,-196 146,-196 140,-120 128,-120','#fff',.25)}${P('122,-150 198,-150 198,-140 122,-140','#2a2a33','stroke-width="4"')}${P('122,-30 198,-30 198,-20 122,-20','#2a2a33','stroke-width="4"')}</g>`};
+const burst=(mv,T)=>{if(mv.hit==null||T<mv.hit||T>mv.hit+.14)return '';const u=(T-mv.hit)/.14;const [x,y]=mv.hp;
+ const col=mv.block?'#9fd8ff':'#f5b915';
+ return `<g transform="translate(${x},${y}) scale(${f1(.6+u*.7)})" opacity="${f1(1-u)}">${P('0,-40 10,-14 38,-20 16,2 30,28 2,14 -12,38 -14,10 -40,8 -18,-8 -26,-36 -4,-18',col)}${P('0,-16 4,-5 16,-7 6,1 11,12 0,6 -6,15 -6,4 -16,3 -7,-4 -10,-14 -2,-7','#fff','stroke-width="3"')}</g>`};
+const lines=(mv,T)=>{const a=at(mv.kf,T-.03),b=at(mv.kf,T),v=b.x-a.x,vy=b.y-a.y;if(Math.hypot(v,vy)<14)return '';const dir=v>=0?-1:1;
+ return `<g stroke="#111" stroke-width="3.5" opacity=".55">${[-150,-90,-30].map(o=>`<path d="M${f1(b.x+dir*90)},${f1(b.y+o)} L${f1(b.x+dir*170)},${f1(b.y+o-vy*2)}"/>`).join('')}</g>`};
+const dust=(mv,T)=>{let out='';for(const k of mv.kf){if(k.sy<.9&&k.y>4){const u=(T-k.t)/.1;if(u>0&&u<1)out+=`<g opacity="${f1(1-u)}" fill="#e8d9c4" stroke="#111" stroke-width="3">${[-1,1].map(d=>`<polygon points="${f1(k.x+d*(50+u*40))},38 ${f1(k.x+d*(62+u*44))},${f1(26-u*8)} ${f1(k.x+d*(78+u*48))},38"/>`).join('')}</g>`}}return out};
+const scene=(c,mv,T)=>{const s=at(mv.kf,T);const air=Math.max(0,-s.y);
+ return `<rect x="-220" y="-340" width="440" height="380" fill="${c.col}" opacity=".08"/><rect x="-220" y="40" width="440" height="40" fill="#c98f5a"/><rect x="-220" y="40" width="440" height="6" fill="#111"/><path d="M-220,62 H220" stroke="#000" stroke-opacity=".15" stroke-width="3"/>
+  <ellipse cx="${f1(s.x)}" cy="42" rx="${f1(68-air*.25)}" ry="${f1(Math.max(3,8-air*.03))}" fill="#000" opacity="${f1(.14-air*.0006)}"/><ellipse cx="160" cy="42" rx="40" ry="6" fill="#000" opacity="${mv.block?0:.12}"/>
+  ${bag(mv,T)}${lines(mv,T)}${charSvg(c,s)}${dust(mv,T)}${burst(mv,T)}`};
+
+let cur=0,T=0,speed=1,run=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=null,auto=false;
+const $=id=>document.getElementById(id);
+$('moves').innerHTML=MOVES.map((m,i)=>`<button data-m="${i}" class="${i?'':'on'}">${m.name}</button>`).join('');
+$('grid').innerHTML=TEAM.map((c,i)=>`<div class="cell" style="--c:${c.col}"><svg id="s${i}" viewBox="-220 -340 440 420" role="img" aria-label="${c.name} tập động tác"></svg><b>${c.name}</b></div>`).join('');
+const pick=i=>{cur=i;T=0;for(const b of document.querySelectorAll('[data-m]'))b.classList.toggle('on',+b.dataset.m===i);$('desc').textContent=MOVES[i].desc};
+pick(0);if(!run)T=MOVES[0].hit||.4;
+const setRun=v=>{run=v;$('play').textContent=v?'Dừng':'Phát';$('play').classList.toggle('on',v)};setRun(run);
+const frame=now=>{const mv=MOVES[cur];if(run){if(last!==null){T+=(now-last)/mv.dur*speed;if(T>=1){T%=1;if(auto)pick((cur+1)%MOVES.length)}}last=now}else last=null;
+ const m=MOVES[cur];TEAM.forEach((c,i)=>{$('s'+i).innerHTML=scene(c,m,T)});$('scrub').value=Math.round(T*1000);requestAnimationFrame(frame)};
+requestAnimationFrame(frame);
+for(const b of document.querySelectorAll('[data-m]'))b.addEventListener('click',()=>{pick(+b.dataset.m);setRun(true)});
+$('play').addEventListener('click',()=>setRun(!run));
+$('auto').addEventListener('change',e=>auto=e.target.checked);
+$('scrub').addEventListener('input',()=>{setRun(false);T=$('scrub').value/1000});
+for(const b of document.querySelectorAll('[data-s]'))b.addEventListener('click',()=>{speed=+b.dataset.s;for(const o of document.querySelectorAll('[data-s]'))o.classList.toggle('on',o===b);setRun(true)});
+}
+</script>
+</body>
+</html>

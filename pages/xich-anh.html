@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xích Ảnh mascot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bí ẩn nhưng dễ thương, bảng thiết kế mascot
+   IDEA: character sheet — nhân vật chính, tư thế, sticker, bảng màu
+   PICTURE: chibi tóc trắng, áo choàng đỏ kéo cao che nửa dưới mặt
+   COLOUR and TYPE: đỏ thẫm + trắng bạc + than chì; Baloo 2
+   LAYOUT: dải hero, hàng tư thế, lưới sticker, bảng màu */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f8,#141217);--card:light-dark(#fff,#201d24);--ink:light-dark(#17151a,#f2eff5);--mut:light-dark(#5f5a66,#b4adbd);--line:light-dark(#e4e1ea,#332e3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,52px);font-weight:800}
+h2{font-size:32px;font-weight:800;margin-bottom:20px}
+p{margin:.4em 0;max-width:62ch;color:var(--mut)}
+.top{background:linear-gradient(180deg,light-dark(#ffe1e4,#2a1418),var(--bg))}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero svg{width:100%;max-height:460px;color:var(--mut)}
+.logo{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.logo svg{width:72px;height:72px;flex:none}
+.logo b{font-size:clamp(36px,5vw,48px);font-weight:800}
+.poses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 12px 16px;text-align:center}
+.card svg{width:100%;height:auto;display:block}
+.card span{font-weight:700;font-size:17px}
+.stick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stick .card{padding:8px 8px 10px;transition:transform .2s}
+.stick .card:hover{transform:rotate(-3deg) scale(1.04)}
+.stick span{font-size:14px;color:var(--mut)}
+.sw{display:flex;flex-wrap:wrap;gap:12px}
+.sw div{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px 8px 8px}
+.sw i{width:36px;height:36px;border-radius:10px;border:3px solid #111}
+.note{font-size:14px}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.poses,.stick{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.stick .card{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+ <!-- Tỉ lệ: B = 40px. Đầu 3B (vẽ trong khung 2B rồi phóng 1.5 lần, y -140→-20), thân 1B (-20→20), bàn chân 0,5B (20→40) -->
+ <g id="head">
+  <polygon points="-56,-58 -70,-94 -46,-92 -44,-122 -20,-104 0,-132 18,-106 42,-122 44,-92 70,-94 56,-58" fill="#eceef4" stroke="#111" stroke-width="5" stroke-linejoin="miter"/>
+  <polygon points="18,-106 42,-122 44,-92 70,-94 56,-58 40,-80" fill="#c3c7d4"/>
+  <polygon points="-38,-96 38,-96 52,-80 54,-48 40,-24 0,-18 -40,-24 -54,-48 -52,-80" fill="#f3cfa3" stroke="#111" stroke-width="6" stroke-linejoin="miter"/>
+  <polygon points="38,-96 52,-80 54,-48 40,-24 30,-60" fill="#d9a77a" opacity=".7"/>
+  <use href="#eyes" transform="translate(0,1)"/>
+  <polygon points="-55,-66 -57,-98 -30,-108 0,-112 30,-108 57,-98 55,-66 46,-84 36,-72 24,-88 12,-74 0,-90 -12,-74 -24,-88 -36,-72 -46,-84" fill="#f7f8fb" stroke="#111" stroke-width="5" stroke-linejoin="miter"/>
+  <polygon points="30,-108 57,-98 55,-66 46,-84 36,-72 24,-88 34,-98" fill="#c3c7d4"/>
+  <polygon points="-44,-96 -20,-104 -8,-104 -36,-92" fill="#fff"/>
+  <!-- áo choàng kéo cao che nửa dưới mặt -->
+  <polygon points="-57,-38 -24,-40 0,-35 24,-40 57,-38 58,-24 44,-14 -44,-14 -58,-24" fill="#d0142f" stroke="#111" stroke-width="5" stroke-linejoin="miter"/>
+  <polygon points="24,-40 57,-38 58,-24 44,-14 22,-14 30,-28" fill="#000" opacity=".2"/>
+  <path d="M-40,-26 L-14,-29 M-24,-19 L4,-21 M12,-31 L30,-33" stroke="#8e0b20" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="-50,-34 -40,-33 -46,-28" fill="#fff" opacity=".35"/>
+  <polygon points="42,-34 49,-27 42,-20 35,-27" fill="#f5b915" stroke="#111" stroke-width="3.5" stroke-linejoin="miter"/>
+ </g>
+ <path id="lens" d="M-8,-45 C-9,-56 -14,-67 -26,-69 C-36,-70 -42,-62 -41,-54 C-40,-46 -33,-42 -24,-42 C-17,-42 -8,-41 -8,-45Z" fill="#fff" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+ <g id="eyes"><use href="#lens"/><use href="#lens" transform="scale(-1,1)"/></g>
+ <g id="body">
+  <!-- vạt khăn bay -->
+  <polygon points="40,-24 124,-54 108,-30 136,-22 50,4" fill="#a80f28" stroke="#111" stroke-width="5" stroke-linejoin="miter"/>
+  <polygon points="-30,-18 30,-18 56,30 30,24 0,34 -30,24 -56,30" fill="#8e0b20" stroke="#111" stroke-width="5" stroke-linejoin="miter"/>
+  <g id="foot"><polygon points="-30,14 -4,14 -2,40 -60,40 -64,30 -50,20" fill="#2a2a33" stroke="#111" stroke-width="5" stroke-linejoin="miter"/>
+   <polygon points="-48,24 -36,20 -30,22 -44,28" fill="#fff" opacity=".2"/>
+   <polygon points="-63,33 -2,33 -2,40 -60,40" fill="#c3c7d4" stroke="#111" stroke-width="5" stroke-linejoin="miter"/></g>
+  <use href="#foot" transform="scale(-1,1)"/>
+  <polygon points="-32,-22 32,-22 44,20 -44,20" fill="#d0142f" stroke="#111" stroke-width="5" stroke-linejoin="miter"/>
+  <polygon points="-10,-22 10,-22 12,20 -12,20" fill="#2a2a33" stroke="#111" stroke-width="4" stroke-linejoin="miter"/>
+  <polygon points="16,-22 32,-22 44,20 26,20" fill="#000" opacity=".2"/>
+  <rect x="-12" y="4" width="24" height="7" fill="#c3c7d4" stroke="#111" stroke-width="3"/>
+ </g>
+ <g id="hand"><polygon points="-9,-16 9,-16 16,-9 16,9 9,16 -9,16 -16,9 -16,-9" fill="#2a2a33" stroke="#111" stroke-width="5" stroke-linejoin="miter"/>
+  <polygon points="-9,-12 -3,-12 -12,-3 -12,-6" fill="#fff" opacity=".35"/></g>
+ <g id="sword"><polygon points="-5,-12 5,-12 5,-104 0,-116 -5,-104" fill="#eef1f7" stroke="#111" stroke-width="4" stroke-linejoin="miter"/>
+  <polygon points="0,-12 5,-12 5,-104 0,-116" fill="#c3c7d4"/>
+  <polygon points="-16,-16 16,-16 12,-8 -12,-8" fill="#f5b915" stroke="#111" stroke-width="4" stroke-linejoin="miter"/>
+  <rect x="-5" y="-8" width="10" height="26" fill="#8e0b20" stroke="#111" stroke-width="4"/></g>
+ <g id="headbig"><g transform="translate(0,-20) scale(1.5) translate(0,20)"><use href="#head"/></g></g>
+ <g id="p-hero"><use href="#body"/><use href="#headbig"/><use href="#hand" x="-52" y="8"/><use href="#hand" x="52" y="8"/></g>
+ <g id="p-sword"><use href="#body"/><use href="#headbig"/><use href="#sword" transform="translate(104,-30) rotate(16)"/><use href="#hand" x="104" y="-30"/><use href="#hand" x="-52" y="8"/></g>
+ <g id="p-wave"><use href="#body"/><use href="#headbig"/><use href="#hand" x="-104" y="-36"/><use href="#hand" x="52" y="8"/>
+  <path d="M-126,-52 L-132,-36 L-126,-20 M-136,-58 L-144,-36 L-136,-14" fill="none" stroke="#111" stroke-width="3.5"/></g>
+ <g id="p-ready"><use href="#body"/><use href="#headbig"/><use href="#hand" x="-18" y="12"/><use href="#hand" x="18" y="12"/></g>
+ <g id="ruler" font-family="Baloo 2,sans-serif" font-weight="800" font-size="13" fill="currentColor">
+  <path d="M-142,-140 H-130 M-136,-140 V40 M-142,-20 H-130 M-142,20 H-130 M-142,40 H-130" stroke="currentColor" stroke-width="2" opacity=".55"/>
+  <g text-anchor="end"><text x="-146" y="-75">3B</text><text x="-146" y="5">1B</text><text x="-146" y="35">0,5B</text></g>
+ </g>
+</defs>
+</svg>
+
+<section class="band top">
+ <div class="wrap hero">
+  <svg viewBox="-195 -200 340 255" role="img" aria-label="Xích Ảnh tư thế chính">
+   <ellipse cx="0" cy="42" rx="68" ry="8" fill="#000" opacity=".12"/><use href="#ruler"/><use href="#p-hero"/>
+  </svg>
+  <div>
+   <div class="logo">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" rx="14" fill="#d0142f"/>
+     <polygon points="14,30 22,14 30,24 36,10 42,24 50,14 58,30" fill="#fff"/>
+     <path d="M20,40 C22,34 30,34 32,40 M40,40 C42,34 50,34 52,40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+     <rect x="12" y="46" width="48" height="14" rx="3" fill="#8e0b20"/></svg>
+    <b>XÍCH ẢNH</b>
+   </div>
+   <h1>Nhân vật của riêng bạn: tóc trắng, áo choàng đỏ</h1>
+   <p>Cùng phong cách với Khỉ Vương: khối góc cạnh, viền đen dày, đầu 3B, thân 1B, bàn chân 0,5B, chỉ có bàn tay, mắt tròng trắng bo tròn và không đổi, không mũi.</p>
+   <p>Cổ áo choàng đỏ kéo cao che kín nửa dưới khuôn mặt, nên cảm xúc được thể hiện bằng đạo cụ và tư thế. Vạt khăn bay về một bên cho dáng có chuyển động.</p>
+   <p class="note">Tên “Xích Ảnh” (bóng đỏ) là tên tạm, bạn đổi tuỳ ý.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band"><div class="wrap">
+ <h2>Tư thế</h2>
+ <div class="poses">
+  <div class="card"><svg viewBox="-150 -200 300 260"><ellipse cx="0" cy="42" rx="64" ry="8" fill="#000" opacity=".1"/><use href="#p-sword"/></svg><span>Rút kiếm</span></div>
+  <div class="card"><svg viewBox="-150 -200 300 260"><ellipse cx="0" cy="42" rx="64" ry="8" fill="#000" opacity=".1"/><use href="#p-wave"/></svg><span>Vẫy tay</span></div>
+  <div class="card"><svg viewBox="-150 -200 300 260"><ellipse cx="0" cy="42" rx="64" ry="8" fill="#000" opacity=".1"/><use href="#p-ready"/></svg><span>Thủ thế</span></div>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Bộ sticker</h2>
+ <div class="stick" id="stk"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Bảng màu</h2>
+ <div class="sw">
+  <div><i style="background:#d0142f"></i>Đỏ áo choàng #D0142F</div>
+  <div><i style="background:#8e0b20"></i>Đỏ thẫm #8E0B20</div>
+  <div><i style="background:#f7f8fb"></i>Tóc trắng #F7F8FB</div>
+  <div><i style="background:#c3c7d4"></i>Bóng tóc / bạc #C3C7D4</div>
+  <div><i style="background:#f3cfa3"></i>Da #F3CFA3</div>
+  <div><i style="background:#2a2a33"></i>Than chì #2A2A33</div>
+  <div><i style="background:#f5b915"></i>Ghim vàng #F5B915</div>
+ </div>
+</div></section>
+
+<script>
+{
+const F='font-family="Baloo 2,sans-serif" font-weight="800" fill="#111"';
+const bub=t=>`<g transform="translate(104,-176)"><polygon points="-26,-18 26,-18 30,14 -10,14 -20,26 -18,14 -30,14" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="miter"/><text y="8" text-anchor="middle" font-size="30" ${F}>${t}</text></g>`;
+const S=[
+ ['Hả?','<use href="#p-hero"/>'+bub('?')],
+ ['Thấy rồi!','<use href="#p-ready"/>'+bub('!')],
+ ['Buồn ngủ','<use href="#p-hero"/><text x="84" y="-168" font-size="30" '+F+'>z<tspan dy="-14" font-size="22">z</tspan><tspan dy="-12" font-size="16">z</tspan></text>'],
+ ['Xuất kiếm','<use href="#p-sword"/>'],
+ ['Chào!','<use href="#p-wave"/>'],
+ ['Thích lắm','<use href="#p-ready"/><polygon points="96,-170 108,-182 122,-176 122,-160 96,-136 70,-160 70,-176 84,-182" fill="#ff5a6e" stroke="#111" stroke-width="4" stroke-linejoin="miter"/>'],
+ ['Toát mồ hôi','<use href="#p-hero"/><path d="M70,-130 C60,-112 62,-100 72,-100 C82,-100 84,-112 70,-130Z" fill="#9fd8ff" stroke="#111" stroke-width="4"/>'],
+ ['Nổi giận','<use href="#p-hero"/><g transform="translate(80,-160)" fill="none" stroke="#e01b3a" stroke-width="6"><path d="M-16,-4 L-4,-4 L-4,-16 M4,-16 L4,-4 L16,-4 M16,4 L4,4 L4,16 M-4,16 L-4,4 L-16,4"/></g>']
+];
+document.getElementById('stk').innerHTML=S.map(([n,g])=>`<div class="card"><svg viewBox="-150 -200 300 260">${g}</svg><span>${n}</span></div>`).join('');
+}
+</script>
+</body>
+</html>
