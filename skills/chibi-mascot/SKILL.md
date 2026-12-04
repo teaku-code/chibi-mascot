@@ -117,3 +117,13 @@ Hiệu ứng chung: tia va chạm vàng tại điểm trúng, vạch tốc độ
   - Đối thủ **Mộc Nhân** (hình nộm gỗ, 30 máu, bật/tắt được): đòn **tầm cao** là vòng quét đỏ ngang đầu, né bằng cúi (S) hoặc cúi lộn; đòn **tầm trung** là cầu vàng bay ngang thân, né bằng nhảy (W) hoặc né trái/phải. Báo hiệu ~0,9 giây trước mỗi đòn. Người chơi 100 máu; né được thì "Né!" +5 điểm; hạ Mộc Nhân +100 điểm.
   - Nhảy: thường ~4 B, từ tư thế hạ người ~6 B, lộn nhào ~4,8 B (trọng lực 30).
 - Chiêu đặc biệt trong game: Xích Ảnh Trảm (lướt để lại bóng đỏ, tia chớp lần lượt, tra kiếm "cạch"), Phong Vũ Phiến (nhảy xoay, ba luồng gió trăng khuyết kèm cánh hoa), Xuyên Tâm Tiễn (đứng nghiêng kéo cung, mũi tên xuyên thấu), Địa Chấn Chuỳ (nhảy cao nện búa, ba vòng sóng vàng, đá văng). Khi tung chiêu, máy quay lướt sang góc chéo.
+  - **Bản đồ phiêu lưu** (game đổi tên thành *Phiêu lưu 3D*), đi từ nam lên bắc (trục −z), giới hạn x −34…34, z −128…24:
+    - Làng khởi đầu: sân tập bát giác bán kính 11 ở giữa, có bao cát và Mộc Nhân; 6 nhà gỗ, cây anh đào, cánh hoa rơi.
+    - Rừng tre: đường mòn uốn lượn, khoảng 70 bụi tre (InstancedMesh), tre chặn đường.
+    - Suối z −76…−68: chỉ qua được trên cầu gỗ lan can đỏ (|x| ≤ 1,9).
+    - Đền trên núi: cổng torii z −86, đèn đá, sân đá bát giác quanh (0, −104), cây phong đỏ, chính điện ở z −121.
+    - Cảnh nền: trời hoàng hôn, mặt trời bát giác, núi tím nhiều lớp; đá tảng viền mép bản đồ.
+    - Vật phẩm: 17 xu (+10 điểm), 3 tim (+30 máu), 2 cuộn bí kíp (đầy năng lượng).
+    - Va chạm dùng danh sách vòng tròn `OBS` và hàm `confine()`.
+    - Mộc Nhân chỉ ở sân tập: người chơi đi xa hơn 22 B thì nó quay về.
+    - Chưa làm: quái dọc đường, trùm Mộc Vương, nhiệm vụ, mũi tên chỉ đường, bản đồ nhỏ, chốt hồi sinh.
