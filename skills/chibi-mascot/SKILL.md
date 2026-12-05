@@ -109,21 +109,20 @@ Hiệu ứng chung: tia va chạm vàng tại điểm trúng, vạch tốc độ
 
 ## Bản 3D và game (`assets/3d/`)
 - `nhan-vat-3d.html`: xem 4 nhân vật dạng 3D (Three.js r128), xoay nhiều góc, ảnh quay vòng 5 góc. Hình 2D được đùn khối (`ExtrudeGeometry`), viền đen bằng vỏ lật mặt (`BackSide`), vật liệu `MeshLambertMaterial` `flatShading`. Mặt quay về `+z`, sàn ở y=0.
-- `vo-duong-3d.html`: mini game **Võ đường 3D** (nhân vật thu nhỏ còn 70% bằng hằng số `PS`, giữ nguyên kiểu dáng).
-  - Phím: mũi tên di chuyển; Space đánh thường bằng vũ khí; W nhảy (mũi tên + W: lộn nhào cao theo hướng); S giữ để hạ người (mũi tên + S: cúi lộn lăn sát đất); F chiêu đặc biệt (khi thanh năng lượng đầy); K đá (trên không thành đá bay); U đấm móc; I đá xoay; O lộn ngược; L giữ để đỡ; Shift lướt; Q/E xoay máy quay; R chơi lại khi gục. Phím trống: A, D, J, H (dự kiến dùng cho tổ hợp phím ra chiêu).
-  - Điều hướng đòn: giữ mũi tên khi ra đòn thì quay ngay về hướng đó; không giữ thì tự ngắm bao cát hoặc đối thủ gần nhất phía trước.
+- `vo-duong-3d.html`: mini game **Đấu Trường Hư Không** (tên file giữ từ bản Võ đường 3D; nhân vật thu nhỏ còn 70% bằng hằng số `PS`, giữ nguyên kiểu dáng).
+  - Phím: mũi tên di chuyển; Space đánh thường bằng vũ khí; W nhảy (mũi tên + W: lộn nhào cao theo hướng); S giữ để hạ người (mũi tên + S: cúi lộn lăn sát đất); F chiêu đặc biệt (khi thanh năng lượng đầy); K đá (trên không thành đá bay); U đấm móc; I đá xoay; O lộn ngược; L giữ để đỡ; Shift lướt; Q/E xoay máy quay; R đấu lại khi kết thúc. Phím trống: A, D, J, H (dự kiến dùng cho tổ hợp phím ra chiêu).
+  - Điều hướng đòn: giữ mũi tên khi ra đòn thì quay ngay về hướng đó; không giữ thì tự ngắm đối thủ gần nhất phía trước.
   - Đánh thường theo vũ khí: Xích Ảnh chém kiếm (chém qua lại), Thanh Lam vung quạt bắn luồng gió nhỏ, Hồng Liên bắn tên (dừng ở mục tiêu đầu tiên), Hắc Thạch nện búa tạo vòng chấn động nhỏ.
   - Vai trò (`role` trong CH, bảng `ROLE`): `xa-thu` (Thanh Lam, Hồng Liên) tầm đánh thường 16 B; `can-chien` (Xích Ảnh, Hắc Thạch) 7 B. Nhân vật mới chỉ cần ghi role.
-  - Đối thủ **Mộc Nhân** (hình nộm gỗ, 30 máu, bật/tắt được): đòn **tầm cao** là vòng quét đỏ ngang đầu, né bằng cúi (S) hoặc cúi lộn; đòn **tầm trung** là cầu vàng bay ngang thân, né bằng nhảy (W) hoặc né trái/phải. Báo hiệu ~0,9 giây trước mỗi đòn. Người chơi 100 máu; né được thì "Né!" +5 điểm; hạ Mộc Nhân +100 điểm.
   - Nhảy: thường ~4 B, từ tư thế hạ người ~6 B, lộn nhào ~4,8 B (trọng lực 30).
 - Chiêu đặc biệt trong game: Xích Ảnh Trảm (lướt để lại bóng đỏ, tia chớp lần lượt, tra kiếm "cạch"), Phong Vũ Phiến (nhảy xoay, ba luồng gió trăng khuyết kèm cánh hoa), Xuyên Tâm Tiễn (đứng nghiêng kéo cung, mũi tên xuyên thấu), Địa Chấn Chuỳ (nhảy cao nện búa, ba vòng sóng vàng, đá văng). Khi tung chiêu, máy quay lướt sang góc chéo.
-  - **Bản đồ phiêu lưu** (game đổi tên thành *Phiêu lưu 3D*), đi từ nam lên bắc (trục −z), giới hạn x −34…34, z −128…24:
-    - Làng khởi đầu: sân tập bát giác bán kính 11 ở giữa, có bao cát và Mộc Nhân; 6 nhà gỗ, cây anh đào, cánh hoa rơi.
-    - Rừng tre: đường mòn uốn lượn, khoảng 70 bụi tre (InstancedMesh), tre chặn đường.
-    - Suối z −76…−68: chỉ qua được trên cầu gỗ lan can đỏ (|x| ≤ 1,9).
-    - Đền trên núi: cổng torii z −86, đèn đá, sân đá bát giác quanh (0, −104), cây phong đỏ, chính điện ở z −121.
-    - Cảnh nền: trời hoàng hôn, mặt trời bát giác, núi tím nhiều lớp; đá tảng viền mép bản đồ.
-    - Vật phẩm: 17 xu (+10 điểm), 3 tim (+30 máu), 2 cuộn bí kíp (đầy năng lượng).
-    - Va chạm dùng danh sách vòng tròn `OBS` và hàm `confine()`.
-    - Mộc Nhân chỉ ở sân tập: người chơi đi xa hơn 22 B thì nó quay về.
-    - Chưa làm: quái dọc đường, trùm Mộc Vương, nhiệm vụ, mũi tên chỉ đường, bản đồ nhỏ, chốt hồi sinh.
+  - **Đấu Trường Hư Không** (thay hẳn bản đồ phiêu lưu; ý tưởng gốc, không mô phỏng võ đài của tác phẩm nào): loạn chiến 4 người.
+    - Võ đài bát giác lơ lửng, bán kính đỉnh `AR`=20 B, gồm 17 ô sàn: ô giữa (bán kính 7,5, không bao giờ vỡ), vòng 1 (8 ô tới 14 B), vòng 2 (8 ô tới 20 B, viền vàng). Hàm `octR`, `tileAt`, `onPlat`, `crackTile`.
+    - Cảnh nền: khoảng không tím đậm `#140b24`, sao, mây tinh vân, mặt trời bát giác xa, 28 tảng đá trôi.
+    - Người chơi chọn 1 nhân vật; 3 nhân vật còn lại do máy điều khiển (`aiStep`), ai cũng đánh tất cả. Mọi đấu sĩ dùng chung hệ động tác qua biến `P` (`setP`).
+    - Chỉ bị loại khi rơi khỏi đài (y < −16). Mỗi người 100 máu; trúng đòn mất `pow×7` máu, lực văng tăng khi máu thấp (tối đa ×3,6). Đỡ (L) trước mặt: sát thương ×0,25, lực văng ×0,35.
+    - Tự đi/lộn/lướt không rơi khỏi mép; chỉ bị đánh văng hoặc ô sàn sập mới rơi.
+    - Sàn vỡ: các mốc 40/70/100/130/155 giây mỗi lần 3 ô nứt (nhấp nháy đỏ ~2,2 giây) rồi rơi, vòng 2 trước; Địa Chấn Chuỳ làm nứt ô nơi búa nện.
+    - Đồng hồ 3:00; hết giờ ai còn trên đài và nhiều máu nhất thắng. Hạ đối thủ (người đánh cuối trong 5 giây) +100 điểm.
+    - Máy điều khiển: xạ thủ giữ cự ly ~9 B, cận chiến áp sát ~2,3 B, đi vòng quanh mục tiêu; né đạn bằng nhảy hoặc lăn, đỡ đòn cận chiến, tung chiêu khi đủ năng lượng (hồi chậm hơn người chơi), tránh mép và ô đang nứt.
+    - HUD: đồng hồ, bảng máu 4 đấu sĩ ("Bị loại"), thanh máu nổi trên đầu đối thủ, vòng màu dưới chân từng người.
