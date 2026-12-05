@@ -259,12 +259,13 @@ const arenaTick=(dt,time)=>{for(const r of ROCKS){r.g.position.y=r.y+Math.sin(ti
 
 // ===== đấu sĩ: người chơi và 3 nhân vật máy điều khiển dùng chung một hệ động tác
 const PS=.7; // tỉ lệ kích thước nhân vật trong game, giữ nguyên kiểu dáng
+const SLIM=[.8,.88]; // thon người: thu hẹp bề ngang và bề dày, giữ nguyên chiều cao
 const pointer=(()=>{const s=new T3.Shape();s.moveTo(0,.7);s.lineTo(.55,-.2);s.lineTo(0,.05);s.lineTo(-.55,-.2);s.closePath();const m=new T3.Mesh(new T3.ShapeGeometry(s).rotateX(-Math.PI/2),new T3.MeshBasicMaterial({color:'#d0142f',transparent:true,opacity:.6,depthWrite:false}));scene.add(m);return m})();
 const FIGHTERS=[];let P=null,HERO=null;
 const newFighter=(ci,bot)=>({pos:new T3.Vector3(),prev:new T3.Vector3(),vy:0,face:0,act:null,t:0,ground:true,hitSet:new Set(),dash:0,sp:bot?.3:.6,hp:100,kv:new T3.Vector3(),kbT:0,stun:0,state:'ok',bot,ci,
  ai:{think:0,cd:1+Math.random(),tgt:null,dir:null,mx:0,mz:0,strafe:Math.random()<.5?1:-1,blockT:0},moveAmt:0,alt:false,fighter:true,name:CH[ci].name,col:CH[ci].col,last:null,lastT:0});
 const setP=f=>{P=f;if(f.atkDef)ACT.atk=f.atkDef;if(f.spDef)ACT.sp=f.spDef};
-const buildFighter=f=>{const c=CH[f.ci];const ch=makeChar(c);const rig=new T3.Group(),wrap=new T3.Group();ch.position.y=-2.2;rig.add(ch);rig.position.y=2.2;wrap.add(rig);
+const buildFighter=f=>{const c=CH[f.ci];const ch=makeChar(c);const rig=new T3.Group(),wrap=new T3.Group();ch.position.y=-2.2;const slim=new T3.Group();slim.scale.set(SLIM[0],1,SLIM[1]);slim.add(ch);rig.add(slim);rig.position.y=2.2;wrap.add(rig);
  const sh=new T3.Mesh(new T3.CircleGeometry(1.6,6),new T3.MeshBasicMaterial({color:'#9fd8ff',transparent:true,opacity:.45,side:T3.DoubleSide}));sh.position.set(0,0,2.2);rig.add(sh);sh.visible=false;f.shield=sh;
  if(c.k==='lien'){f.weapon=null;f.bow=makeBow();ch.add(f.bow);f.strings=[0,1].map(()=>{const m=new T3.Mesh(BOXG,new T3.MeshBasicMaterial({color:'#f7f3ea'}));m.visible=false;ch.add(m);return m});f.nock=makeArrow();f.nock.visible=false;ch.add(f.nock)}
  else{f.bow=null;f.weapon=makeWeapon(c.k);ch.userData.hands[1].add(f.weapon)}

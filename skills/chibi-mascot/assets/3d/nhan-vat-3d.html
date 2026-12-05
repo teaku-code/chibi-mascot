@@ -142,7 +142,8 @@ const makeChar=c=>{const root=new T3.Group(),head=new T3.Group(),body=new T3.Gro
  const hands=[];for(const s of [-1,1]){const g=new T3.IcosahedronGeometry(.42,0);const hg=new T3.Group();add(hg,g,c.hand);hg.position.set(s*1.5,.85,.9);root.add(hg);hands.push(hg)}
  root.add(body);root.add(head);
  const sh=new T3.Mesh(new T3.CircleGeometry(1.9,8),new T3.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.16}));sh.rotation.x=-Math.PI/2;sh.position.y=.01;root.add(sh);
- root.userData={head,body,hands,c};return root};
+ root.scale.set(.8,1,.88); // thon người: hẹp ngang và mỏng hơn, giữ nguyên chiều cao
+root.userData={head,body,hands,c};return root};
 
 // ===== cảnh
 const stage=$('stage');
