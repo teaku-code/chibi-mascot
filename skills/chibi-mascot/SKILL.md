@@ -107,10 +107,24 @@ Trang mẫu `assets/animations/dong-tac-co-ban.html`: chọn một động tác,
 
 Hiệu ứng chung: tia va chạm vàng tại điểm trúng, vạch tốc độ khi di chuyển nhanh, bụi tung hai bên khi tiếp đất, bóng dưới sàn nhỏ lại khi nhảy cao, miệng đổi theo pha (phẳng khi gồng, há khi ra đòn). Điều khiển: nút chọn động tác, Dừng/Phát, tốc độ 1x/0,4x/0,15x, thanh tua, ô "Tự chuyển động tác" để tập lần lượt cả 6.
 
+## Bối cảnh 2D (`assets/scenery/`)
+
+Phong cảnh phẳng hình học, nhân vật nổi lên trên nhờ viền đen. Trang mẫu: `pages/boi-canh.html`; bốn cảnh `canh-lam.svg`, `canh-xich.svg`, `canh-lien.svg`, `canh-thach.svg` (1600×900); mã sinh `gen-boi-canh.py` (cảnh và bảng màu `PAL`) và `gen-trang.py` (trang).
+
+- **Nền không viền**: núi, đồi, nhà, cây là mảng màu phẳng. Chỉ nhân vật có viền đen 5–6px.
+- **Mỗi khối hai mặt**: trái sáng, phải tối, đường chia lệch từ đỉnh xuống (cùng hướng sáng với bóng phẳng của nhân vật).
+- **3–5 lớp xa gần**: núi xa sáng nhất, đồi giữa đậm dần, tiền cảnh gần như đen, cây nhọn tối ở tiền cảnh. Chỉ trời và quầng sáng được chuyển màu; sao là hình thoi nhỏ.
+- **Mái nhà chibi**: mái to, cao gần bằng thân nhà, dốc thẳng, hai đầu hiên hất lên, dải viền hiên tối; ống khói nhả khói bát giác.
+- **Cửa sổ**: ô vuông màu sáng chia bốn ô bằng hai thanh mảnh, quầng sáng nhẹ. Không dùng cửa sổ hình mắt (người dùng đã bỏ).
+- **Họa tiết bát giác**: mặt trời, mặt trăng (khuyết bằng mask), khói, tán anh đào.
+- **Mỗi cảnh một màu chủ theo nhân vật**: Thanh Lam đêm ngọc (`#061a2b`→`#26c6e0`, cửa sổ `#fff3c4`), Xích Ảnh hoàng hôn đỏ (`#3d0f2e`→`#ff8a4c`, mái `#d0142f`), Hồng Liên bình minh hồng tím (`#7b6fd0`→`#ffd0dc`, mái `#ff6f9c`, anh đào `#ffb3cb`), Hắc Thạch rừng đá chạng vạng (`#121a1c`→`#6f8f86`, lửa lò `#3ddc84`, tre `#2f9e5b`).
+- **Công trình theo nhân vật**: nhà chibi (chung), võ đường mái hai tầng (Xích Ảnh), tháp cung chân bắt chéo cắm cờ (Hồng Liên), lò rèn ống khói đá lửa xanh lá (Hắc Thạch). Cây: cây nhọn, anh đào bát giác, tre.
+- **Nhân vật** đặt lệch một bên ở tiền cảnh, có bóng bầu dục mờ dưới chân, không che công trình chính.
+
 ## Bản 3D và game (`assets/3d/`)
 - `nhan-vat-3d.html`: xem 4 nhân vật dạng 3D (Three.js r128), xoay nhiều góc, ảnh quay vòng 5 góc. Hình 2D được đùn khối (`ExtrudeGeometry`), viền đen bằng vỏ lật mặt (`BackSide`), vật liệu `MeshLambertMaterial` `flatShading`. Mặt quay về `+z`, sàn ở y=0.
 - `vo-duong-3d.html`: mini game **Đấu Trường Hư Không** (tên file giữ từ bản Võ đường 3D; nhân vật thu nhỏ còn 70% bằng hằng số `PS`, giữ nguyên kiểu dáng).
-  - Phím: mũi tên di chuyển; Space đánh thường bằng vũ khí; W nhảy (mũi tên + W: lộn nhào cao theo hướng); S giữ để hạ người (mũi tên + S: cúi lộn lăn sát đất); F chiêu đặc biệt (khi thanh năng lượng đầy); K đá (trên không thành đá bay); U đấm móc; I đá xoay; O lộn ngược; L giữ để đỡ; Shift lướt; Q/E xoay máy quay; R đấu lại khi kết thúc. Phím trống: A, D, J, H (dự kiến dùng cho tổ hợp phím ra chiêu).
+  - Phím: mũi tên di chuyển; Space đánh thường bằng vũ khí; W nhảy (mũi tên + W: lộn nhào cao theo hướng); S giữ để hạ người (mũi tên + S: cúi lộn lăn sát đất); F chiêu đặc biệt (khi thanh năng lượng đầy); K đá (trên không thành đá bay); U đấm móc; I đá xoay; O lộn ngược; L giữ để đỡ; Shift lướt; Q/E xoay máy quay (hoặc quay người 45° ở chế độ bám lưng); C đổi chế độ máy quay; R đấu lại khi kết thúc. Phím trống: A, D, J, H (dự kiến dùng cho tổ hợp phím ra chiêu).
   - Điều hướng đòn: giữ mũi tên khi ra đòn thì quay ngay về hướng đó; không giữ thì tự ngắm đối thủ gần nhất phía trước.
   - Đánh thường theo vũ khí: Xích Ảnh chém kiếm (chém qua lại), Thanh Lam vung quạt bắn luồng gió nhỏ, Hồng Liên bắn tên (dừng ở mục tiêu đầu tiên), Hắc Thạch nện búa tạo vòng chấn động nhỏ.
   - Vai trò (`role` trong CH, bảng `ROLE`): `xa-thu` (Thanh Lam, Hồng Liên) tầm đánh thường 16 B; `can-chien` (Xích Ảnh, Hắc Thạch) 7 B. Nhân vật mới chỉ cần ghi role.
@@ -125,4 +139,6 @@ Hiệu ứng chung: tia va chạm vàng tại điểm trúng, vạch tốc độ
     - Sàn vỡ: các mốc 40/70/100/130/155 giây mỗi lần 3 ô nứt (nhấp nháy đỏ ~2,2 giây) rồi rơi, vòng 2 trước; Địa Chấn Chuỳ làm nứt ô nơi búa nện.
     - Đồng hồ 3:00; hết giờ ai còn trên đài và nhiều máu nhất thắng. Hạ đối thủ (người đánh cuối trong 5 giây) +100 điểm.
     - Máy điều khiển: xạ thủ giữ cự ly ~9 B, cận chiến áp sát ~2,3 B, đi vòng quanh mục tiêu; né đạn bằng nhảy hoặc lăn, đỡ đòn cận chiến, tung chiêu khi đủ năng lượng (hồi chậm hơn người chơi), tránh mép và ô đang nứt.
+    - Máy quay 5 chế độ (phím C hoặc hàng nút, nhớ bằng localStorage `vd3d-cam`): Ngang tầm mắt (mặc định, sau vai phải), Sau lưng, Mắt nhân vật (ẩn thân), Trên cao, Toàn cảnh. Ba chế độ đầu điều khiển kiểu xe tăng: ←/→ xoay người, ↑ tiến, ↓ lùi.
+    - Nhân vật thon: `SLIM=[.8,.88]` (bề ngang, bề dày), giữ chiều cao.
     - HUD: đồng hồ, bảng máu 4 đấu sĩ ("Bị loại"), thanh máu nổi trên đầu đối thủ, vòng màu dưới chân từng người.

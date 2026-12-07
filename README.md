@@ -19,6 +19,7 @@ Bộ nhân vật mascot chibi góc cạnh: đầu 3B, thân 1B, bàn chân 0,5B,
   - `xich-anh-da-bay.html`, `xich-anh-tram.html`, `doi-hinh-don.html`: hoạt cảnh chiêu thức.
   - `dong-tac.html`: 6 động tác cơ bản.
   - `nhan-vat-3d.html`: xem nhân vật 3D.
+  - `boi-canh.html`: phong cách bối cảnh 2D phẳng hình học, bốn cảnh theo màu từng nhân vật, quy tắc và chi tiết dựng.
   - `game-3d.html`: game Đấu Trường Hư Không: loạn chiến 4 nhân vật trên võ đài bát giác lơ lửng, rơi khỏi đài là bị loại, sàn vỡ dần, 3 phút một trận (chiêu đặc biệt, đánh thường bằng vũ khí, máy điều khiển 3 đối thủ).
   - `skill-page.html`: trang sao chép skill.
 

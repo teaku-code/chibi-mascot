@@ -89,6 +89,7 @@ kbd{display:inline-block;min-width:28px;text-align:center;font:700 14px ui-monos
  <h1>Đấu Trường Hư Không</h1>
  <p>Võ đài bát giác lơ lửng giữa khoảng không đầy sao. Bạn chọn một nhân vật, ba nhân vật còn lại do máy điều khiển và ai cũng đánh tất cả. Máu không làm bạn bị loại: máu càng thấp thì trúng đòn càng văng xa. Chỉ ai rơi khỏi võ đài mới bị loại. Sàn vỡ dần theo thời gian, và cú Địa Chấn Chuỳ đập vỡ ô sàn nơi búa nện xuống. Người trụ lại cuối cùng thắng. Hết 3 phút thì ai còn trên đài và còn nhiều máu nhất thắng.</p>
  <div class="row" id="who"><span>Nhân vật</span></div>
+ <div class="row" id="cams"><span>Máy quay</span></div>
  <div class="game" id="game" tabindex="0" aria-label="Khung game: bấm vào rồi dùng bàn phím để điều khiển">
   <div class="msg" id="msg">Đang tải game 3D…</div>
   <div class="hud"><div><div class="score">Điểm: <span id="score">0</span></div><div class="spbar" id="spbar"><span id="spname">Chiêu</span><i><u id="spfill"></u></i><kbd>F</kbd></div></div><div class="hpbox"><b>Máu</b><i><u id="hpfill"></u></i><span id="hpnum">100</span></div><div class="combo" id="combo"></div></div>
@@ -116,7 +117,8 @@ kbd{display:inline-block;min-width:28px;text-align:center;font:700 14px ui-monos
   <div><kbd>L</kbd> giữ để đỡ đòn</div>
   <div><kbd>F</kbd> <b>chiêu đặc biệt</b> (khi thanh năng lượng đầy)</div>
   <div><kbd>Shift</kbd> lướt nhanh</div>
-  <div><kbd>Q</kbd> <kbd>E</kbd> xoay góc máy quay</div>
+  <div><kbd>C</kbd> đổi chế độ máy quay: <b>Ngang tầm mắt</b> (khó, chỉ thấy phía trước) · <b>Sau lưng</b> · <b>Mắt nhân vật</b> (khó nhất) · <b>Trên cao</b> · <b>Toàn cảnh</b></div>
+  <div>Ở 3 chế độ đầu: <kbd>←</kbd><kbd>→</kbd> xoay người, <kbd>↑</kbd> tiến, <kbd>↓</kbd> lùi, <kbd>Q</kbd> <kbd>E</kbd> quay nhanh 45°. Ở Trên cao và Toàn cảnh: mũi tên đi theo màn hình, <kbd>Q</kbd> <kbd>E</kbd> xoay máy quay</div>
   <div><b>Luật:</b> rơi khỏi võ đài là bị loại · máu thấp thì văng xa hơn · giữ <kbd>L</kbd> đỡ đòn phía trước để giảm sát thương và lực văng · tự đi không rơi khỏi mép, chỉ bị đánh văng hoặc sàn sập mới rơi · <kbd>R</kbd> đấu lại khi kết thúc</div>
   <div><b>Điều hướng đòn:</b> giữ phím mũi tên (hoặc cần điều khiển) khi bấm đòn thì nhân vật quay ngay về hướng đó; không giữ thì tự ngắm đối thủ gần nhất phía trước</div>
  </div>
@@ -522,11 +524,13 @@ const aiStep=(f,dt)=>{const A=f.ai;A.mx=A.mz=0;A.dir=null;if(!running||over||f.s
 const stepFighter=(f,dt,time)=>{if(f.state!=='ok')return;setP(f);f.prev.copy(f.pos);
  f.stun-=dt;f.kbT-=dt;f.dash-=dt;f.lastT-=dt;if(f.lastT<=0)f.last=null;
  let wx=0,wz=0;const ctl=running&&!over&&f.stun<=0;
- if(ctl&&f===HERO){let mx=(keys.has('right')?1:0)-(keys.has('left')?1:0)+joy.x,mz=(keys.has('down')?1:0)-(keys.has('up')?1:0)+joy.y;const cy=Math.cos(camYawS),sy=Math.sin(camYawS);wx=mx*cy+mz*sy;wz=-mx*sy+mz*cy}
+ let tank=false;if(ctl&&f===HERO&&CAMS[camI].tank){tank=true;const turn=(keys.has('right')?1:0)-(keys.has('left')?1:0)+joy.x,fw=(keys.has('up')?1:0)-(keys.has('down')?1:0)-joy.y;
+  if(!(f.act&&['sp','dflip','roll','spin'].includes(f.act.n)))f.face-=turn*2.8*dt;const k=fw<0?.6:1;wx=Math.sin(f.face)*fw*k;wz=Math.cos(f.face)*fw*k}
+ else if(ctl&&f===HERO){let mx=(keys.has('right')?1:0)-(keys.has('left')?1:0)+joy.x,mz=(keys.has('down')?1:0)-(keys.has('up')?1:0)+joy.y;const cy=Math.cos(camYawS),sy=Math.sin(camYawS);wx=mx*cy+mz*sy;wz=-mx*sy+mz*cy}
  else if(ctl){wx=f.ai.mx;wz=f.ai.mz}
  const ml=Math.hypot(wx,wz);if(ml>1){wx/=ml;wz/=ml}f.moveAmt=Math.min(1,ml);
  const busy=f.act&&!['fkick','dash','block'].includes(f.act.n);const spd=f.act&&['sp','dflip','roll'].includes(f.act.n)?0:f.act&&HOLD.includes(f.act.n)?2:busy?2.5:(f.bot?6.2:7.5);
- if(ml>.1){f.pos.x+=wx*spd*dt;f.pos.z+=wz*spd*dt;if(!(f.act&&['spin','sp','dflip','roll'].includes(f.act.n))){const tf=Math.atan2(wx,wz);let d=tf-f.face;d=Math.atan2(Math.sin(d),Math.cos(d));f.face+=d*Math.min(1,dt*14)}}
+ if(ml>.1){f.pos.x+=wx*spd*dt;f.pos.z+=wz*spd*dt;if(!tank&&!(f.act&&['spin','sp','dflip','roll'].includes(f.act.n))){const tf=Math.atan2(wx,wz);let d=tf-f.face;d=Math.atan2(Math.sin(d),Math.cos(d));f.face+=d*Math.min(1,dt*14)}}
  const fwd=new T3.Vector3(Math.sin(f.face),0,Math.cos(f.face));
  if(f.act){const n=f.act.n;
   if(n==='dash')f.pos.addScaledVector(fwd,22*dt);
@@ -564,7 +568,7 @@ const resetMatch=heroCi=>{matchId++;const id=matchId;
 const keys=new Set();let started=false;
 const KM={arrowup:'up',arrowdown:'down',arrowleft:'left',arrowright:'right',' ':'space'};
 const free=()=>P.ground&&(!P.act||HOLD.includes(P.act.n)||P.act.n==='punch');
-const press=k=>{if(k==='q'){camYaw+=Math.PI/4;return}if(k==='e'){camYaw-=Math.PI/4;return}if(k==='r'){if(over)resetMatch(HERO.ci);return}if(over||!running||!HERO||HERO.state!=='ok'||HERO.stun>0)return;setP(HERO);const dirH=inputDir();
+const press=k=>{if(k==='c'){setCam(camI+1);return}if(k==='q'||k==='e'){const s=k==='q'?1:-1;if(CAMS[camI].tank){if(HERO&&HERO.state==='ok')HERO.face+=s*Math.PI/4}else camYaw+=s*Math.PI/4;return}if(k==='r'){if(over)resetMatch(HERO.ci);return}if(over||!running||!HERO||HERO.state!=='ok'||HERO.stun>0)return;setP(HERO);const dirH=inputDir();
  if(k==='w'&&dirH!==null&&free()){const cr=P.act&&P.act.n==='crouch';P.face=dirH;P.act={n:'dflip'};P.t=0;P.vy=cr?20:17;P.ground=false;dust(P.pos)}
  else if(k==='s'&&dirH!==null&&free()){P.face=dirH;P.act={n:'roll'};P.t=0;dust(P.pos)}
  else if(k==='w'){if(P.ground&&(!P.act||HOLD.includes(P.act.n)||P.act.n==='punch')){const cr=P.act&&P.act.n==='crouch';P.vy=cr?19:15.5;P.ground=false;if(P.act&&HOLD.includes(P.act.n))P.act=null;if(cr)dust(P.pos)}}
@@ -575,7 +579,7 @@ const press=k=>{if(k==='q'){camYaw+=Math.PI/4;return}if(k==='e'){camYaw-=Math.PI
 const release=k=>{if(!HERO)return;setP(HERO);if(k==='l'&&P.act&&P.act.n==='block')P.act=null;if(k==='s'&&P.act&&P.act.n==='crouch')P.act=null};
 const begin=()=>{if(!started){started=true;$('tip').remove()}game.focus({preventScroll:true})};
 game.addEventListener('pointerdown',begin);
-game.addEventListener('keydown',e=>{let k=e.key.toLowerCase();k=KM[k]||k;if(['up','left','right','down','w','s','space','k','u','i','o','l','shift','q','e','f','r'].includes(k)){e.preventDefault();begin();if(!keys.has(k)){keys.add(k);press(k)}}});
+game.addEventListener('keydown',e=>{let k=e.key.toLowerCase();k=KM[k]||k;if(['up','left','right','down','w','s','space','k','u','i','o','l','shift','q','e','f','r','c'].includes(k)){e.preventDefault();begin();if(!keys.has(k)){keys.add(k);press(k)}}});
 game.addEventListener('keyup',e=>{let k=e.key.toLowerCase();k=KM[k]||k;keys.delete(k);release(k)});
 game.addEventListener('blur',()=>{keys.clear();release('l');release('s')});
 // cảm ứng
@@ -588,6 +592,9 @@ for(const b of document.querySelectorAll('#btns button')){b.addEventListener('po
 
 let camYaw=0,camYawS=0;
 // ===== vòng lặp
+// chế độ máy quay: tank = phím trái/phải xoay người, máy quay luôn ở sau lưng
+const CAMS=[{k:'ngang',name:'Ngang tầm mắt',tank:1,d:6,h:2.9,side:1.7,look:2.3,ahead:14,rate:9},{k:'sau',name:'Sau lưng',tank:1,d:11,h:6.5,look:2,ahead:8,rate:7},{k:'mat',name:'Mắt nhân vật',tank:1,fp:1},{k:'tren',name:'Trên cao'},{k:'toan',name:'Toàn cảnh'}];
+let camI=0;try{const v=+(localStorage.getItem('vd3d-cam')||0);if(v>=0&&v<CAMS.length)camI=v}catch(e){}
 const clock=new T3.Clock();let time=0,rosT=0;
 const resize=()=>{const w=game.clientWidth,h=game.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(game);resize();
 const tick=()=>{const dt=Math.min(.05,clock.getDelta());time+=dt;
@@ -613,10 +620,15 @@ const tick=()=>{const dt=Math.min(.05,clock.getDelta());time+=dt;
  comboT-=dt;if(comboT<=0&&combo){combo=0;$('combo').innerHTML=''}
  rosT-=dt;if(rosT<=0){rosT=.25;roster()}
  // máy quay theo người chơi
- {const cine=HERO.act&&HERO.act.n==='sp';const tgt=cine?HERO.face+Math.PI-1.15:camYaw;const d=Math.atan2(Math.sin(tgt-camYawS),Math.cos(tgt-camYawS));camYawS+=d*Math.min(1,dt*(cine?4:6));if(!cine&&Math.abs(d)<.001)camYawS=camYaw}
- const hy=Math.max(-6,HERO.pos.y);const cpos=new T3.Vector3(HERO.pos.x+Math.sin(camYawS)*21,hy*.75+17,HERO.pos.z+Math.cos(camYawS)*21);
- camera.position.lerp(cpos,Math.min(1,dt*5));if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.6)}
- camera.lookAt(HERO.pos.x-Math.sin(camYawS)*6,hy*.75+1.6,HERO.pos.z-Math.cos(camYawS)*6);
+ {const C=CAMS[camI],H=HERO,hy=Math.max(-6,H.pos.y);const cine=!C.tank&&C.k==='tren'&&H.act&&H.act.n==='sp';
+  const tgt=C.tank?H.face-Math.PI:cine?H.face+Math.PI-1.15:camYaw;const d=Math.atan2(Math.sin(tgt-camYawS),Math.cos(tgt-camYawS));camYawS+=d*Math.min(1,dt*(C.tank?(C.rate||12):cine?4:6));if(!C.tank&&!cine&&Math.abs(d)<.001)camYawS=camYaw;if(C.tank)camYaw=camYawS;
+  const sx=Math.sin(camYawS),sz=Math.cos(camYawS);let look;
+  if(C.fp){camera.position.set(H.pos.x-sx*.5,H.pos.y+2.5,H.pos.z-sz*.5);look=new T3.Vector3(H.pos.x-sx*12,H.pos.y+2.1,H.pos.z-sz*12)}
+  else if(C.tank){const sd=C.side||0;const cp=new T3.Vector3(H.pos.x+sx*C.d+sz*sd,hy*.7+C.h,H.pos.z+sz*C.d-sx*sd);camera.position.lerp(cp,Math.min(1,dt*10));look=new T3.Vector3(H.pos.x-sx*C.ahead+sz*sd*.4,hy*.7+C.look,H.pos.z-sz*C.ahead-sx*sd*.4)}
+  else if(C.k==='toan'){camera.position.lerp(new T3.Vector3(sx*36,42,sz*36),Math.min(1,dt*4));look=new T3.Vector3(0,-3,0)}
+  else{camera.position.lerp(new T3.Vector3(H.pos.x+sx*21,hy*.75+17,H.pos.z+sz*21),Math.min(1,dt*5));look=new T3.Vector3(H.pos.x-sx*6,hy*.75+1.6,H.pos.z-sz*6)}
+  if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.6)}
+  camera.lookAt(look);if(H.state==='ok')H.wrap.visible=!C.fp;if(C.fp){pointer.visible=false;H.ring.visible=false;H.shadow.visible=false}}
  renderer.render(scene,camera);requestAnimationFrame(tick)};
 // chọn nhân vật: 3 người còn lại thành đối thủ
 $('who').insertAdjacentHTML('beforeend',CH.map((c,i)=>`<button data-c="${i}" style="--c:${c.col}">${c.name} <small style="font-weight:500;opacity:.8">· ${(ROLE[c.role]||ROLE['can-chien']).name}</small></button>`).join(''));
@@ -624,6 +636,9 @@ const pick=i=>{resetMatch(i);for(const b of document.querySelectorAll('[data-c]'
 for(const b of document.querySelectorAll('[data-c]'))b.addEventListener('click',()=>{pick(+b.dataset.c);begin()});
 let first=0;try{first=+(localStorage.getItem('vd3d-char')||0)}catch(e){}pick(first>=0&&first<4?first:0);
 camera.position.set(0,18,32);
+$('cams').insertAdjacentHTML('beforeend',CAMS.map((c,i)=>`<button data-cam="${i}" style="--c:#6b4fa0">${c.name}</button>`).join(''));
+const setCam=i=>{camI=(i+CAMS.length)%CAMS.length;for(const b of document.querySelectorAll('[data-cam]'))b.classList.toggle('on',+b.dataset.cam===camI);try{localStorage.setItem('vd3d-cam',camI)}catch(e){}if(HERO&&HERO.state==='ok')HERO.wrap.visible=true;if(!CAMS[camI].tank){camYaw=Math.round(camYawS/(Math.PI/4))*(Math.PI/4)}};
+for(const b of document.querySelectorAll('[data-cam]'))b.addEventListener('click',()=>{setCam(+b.dataset.cam);begin()});setCam(camI);
 $('again').addEventListener('click',e=>{e.stopPropagation();resetMatch(HERO.ci);game.focus()});
 if(location.hash==='#test')window.__G={get F(){return FIGHTERS},get H(){return HERO},TILES,crackTile,setT(v){matchT=v}};
 requestAnimationFrame(tick);
