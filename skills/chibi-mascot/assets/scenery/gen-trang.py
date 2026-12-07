@@ -1,5 +1,6 @@
-import json
-D=json.load(open('out2/data.json'))
+import json,os
+HERE=os.path.dirname(os.path.abspath(__file__))
+D=json.load(open(os.path.join(HERE,'data.json')))
 NAMES={'wall':'Tường','roof':'Mái','win':'Cửa sổ sáng','sky0':'Trời cao','sky1':'Chân trời','smoke':'Khói'}
 def sw(pal): return ''.join(f'<li><i style="background:{pal[k]}"></i>{v}<code>{pal[k]}</code></li>' for k,v in NAMES.items() if k in pal)
 scenes=''.join(f'<figure class="sc"><div class="art">{svg}</div><figcaption><b>{name}</b><ul class="sw">{sw(D["pal"][k])}</ul></figcaption></figure>' for k,(name,svg) in D['scenes'].items())
@@ -54,5 +55,5 @@ p{{color:var(--mut);max-width:68ch;margin:.3em 0}}
 <p>Các khối ghép thành cảnh, vẽ riêng để tái sử dụng.</p>
 <div class="parts">{parts}</div>
 </main></body></html>'''
-open('out2/boi-canh.html','w').write(html)
+open(os.path.join(HERE,'..','..','..','..','pages','boi-canh.html'),'w').write(html)
 print(len(html))

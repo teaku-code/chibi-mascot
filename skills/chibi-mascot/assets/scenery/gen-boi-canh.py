@@ -1,6 +1,7 @@
 # Bối cảnh 2D phẳng hình học (theo ảnh mẫu) + nét riêng của đội chibi
 import re,math,random,json,os
-OUT='/home/user/boi-canh/out2';os.makedirs(OUT,exist_ok=True)
+HERE=os.path.dirname(os.path.abspath(__file__))
+OUT=HERE  # canh-*.svg và data.json ghi cạnh file này
 def pts(p): return ' '.join(f'{x:.1f},{y:.1f}' for x,y in p)
 def F(p,c,op=1): return f'<polygon points="{pts(p)}" fill="{c}"'+(f' opacity="{op}"' if op!=1 else '')+'/>'
 def octp(cx,cy,r,rot=22.5): return [(cx+r*math.cos(math.radians(rot+45*i)),cy+r*math.sin(math.radians(rot+45*i))) for i in range(8)]
@@ -65,7 +66,7 @@ def bamboo(c,x,y,h,s=1):
 def mountain(x,b,w,p,lit,dark):
     return F([(x-w,b),(x,p),(x+w*.3,b)],lit)+F([(x,p),(x+w,b),(x+w*.3,b)],dark)
 def char(k,x,y,s=1):
-    t=open(f''+os.path.join(os.path.dirname(os.path.abspath(__file__)),'../characters/')+'{k}.svg').read()
+    t=open(os.path.join(HERE,'..','characters',f'{k}.svg')).read()
     inner=re.sub(r'^<svg[^>]*>|</svg>\s*$','',t.strip())
     inner=re.sub(r'id="([^"]+)"',lambda m:f'id="{k}{x:.0f}-{m.group(1)}"',inner);inner=re.sub(r'href="#([^"]+)"',lambda m:f'href="#{k}{x:.0f}-{m.group(1)}"',inner)
     return G(f'<ellipse cx="0" cy="40" rx="58" ry="9" fill="#000" opacity=".25"/>'+inner,x,y,s)
